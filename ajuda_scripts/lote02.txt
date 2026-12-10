@@ -1,0 +1,1395 @@
+# face_down
+F: Só vira o personagem para baixo, sem andar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     face_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# face_up
+F: Só vira o personagem para cima, sem andar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     face_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# face_left
+F: Só vira o personagem para a esquerda, sem andar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     face_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# face_right
+F: Só vira o personagem para a direita, sem andar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     face_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_down
+F: Anda 1 quadrado para baixo, devagar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_down
+E:     walk_slow_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_up
+F: Anda 1 quadrado para cima, devagar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_up
+E:     walk_slow_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_left
+F: Anda 1 quadrado para a esquerda, devagar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_left
+E:     walk_slow_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_right
+F: Anda 1 quadrado para a direita, devagar.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_right
+E:     walk_slow_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_down
+F: Anda 1 quadrado para baixo, na velocidade normal.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_down
+E:     walk_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_up
+F: Anda 1 quadrado para cima, na velocidade normal.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_up
+E:     walk_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_left
+F: Anda 1 quadrado para a esquerda, na velocidade normal.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_left
+E:     walk_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_right
+F: Anda 1 quadrado para a direita, na velocidade normal.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_right
+E:     walk_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_2_down
+F: Pula 2 quadrados para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_2_down
+E:     jump_2_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_2_up
+F: Pula 2 quadrados para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_2_up
+E:     jump_2_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_2_left
+F: Pula 2 quadrados para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_2_left
+E:     jump_2_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_2_right
+F: Pula 2 quadrados para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_2_right
+E:     jump_2_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# delay_1
+F: Fica parado por 1 frame(s) antes do próximo passo (60 = 1 segundo).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     delay_1
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# delay_2
+F: Fica parado por 2 frame(s) antes do próximo passo (60 = 1 segundo).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     delay_2
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# delay_4
+F: Fica parado por 4 frame(s) antes do próximo passo (60 = 1 segundo).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     delay_4
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# delay_8
+F: Fica parado por 8 frame(s) antes do próximo passo (60 = 1 segundo).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     delay_8
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# delay_16
+F: Fica parado por 16 frame(s) antes do próximo passo (60 = 1 segundo).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     delay_16
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_fast_down
+F: Anda 1 quadrado para baixo, rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_fast_down
+E:     walk_fast_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_fast_up
+F: Anda 1 quadrado para cima, rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_fast_up
+E:     walk_fast_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_fast_left
+F: Anda 1 quadrado para a esquerda, rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_fast_left
+E:     walk_fast_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_fast_right
+F: Anda 1 quadrado para a direita, rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_fast_right
+E:     walk_fast_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_slow_down
+F: Marcha no lugar devagar, olhando para baixo (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_slow_down
+E:     walk_in_place_slow_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_slow_up
+F: Marcha no lugar devagar, olhando para cima (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_slow_up
+E:     walk_in_place_slow_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_slow_left
+F: Marcha no lugar devagar, olhando para a esquerda (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_slow_left
+E:     walk_in_place_slow_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_slow_right
+F: Marcha no lugar devagar, olhando para a direita (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_slow_right
+E:     walk_in_place_slow_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_down
+F: Marcha no lugar, olhando para baixo (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_down
+E:     walk_in_place_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_up
+F: Marcha no lugar, olhando para cima (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_up
+E:     walk_in_place_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_left
+F: Marcha no lugar, olhando para a esquerda (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_left
+E:     walk_in_place_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_right
+F: Marcha no lugar, olhando para a direita (não sai do quadrado).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_right
+E:     walk_in_place_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_fast_down
+F: Marcha no lugar rápido, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_fast_down
+E:     walk_in_place_fast_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_fast_up
+F: Marcha no lugar rápido, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_fast_up
+E:     walk_in_place_fast_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_fast_left
+F: Marcha no lugar rápido, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_fast_left
+E:     walk_in_place_fast_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_fast_right
+F: Marcha no lugar rápido, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_fast_right
+E:     walk_in_place_fast_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_faster_down
+F: Marcha no lugar muito rápido, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_faster_down
+E:     walk_in_place_faster_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_faster_up
+F: Marcha no lugar muito rápido, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_faster_up
+E:     walk_in_place_faster_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_faster_left
+F: Marcha no lugar muito rápido, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_faster_left
+E:     walk_in_place_faster_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_in_place_faster_right
+F: Marcha no lugar muito rápido, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_in_place_faster_right
+E:     walk_in_place_faster_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# ride_water_current_down
+F: Move 1 quadrado para baixo como se fosse levado pela correnteza.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     ride_water_current_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# ride_water_current_up
+F: Move 1 quadrado para cima como se fosse levado pela correnteza.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     ride_water_current_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# ride_water_current_left
+F: Move 1 quadrado para a esquerda como se fosse levado pela correnteza.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     ride_water_current_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# ride_water_current_right
+F: Move 1 quadrado para a direita como se fosse levado pela correnteza.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     ride_water_current_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_faster_down
+F: Anda 1 quadrado para baixo, muito rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_faster_down
+E:     walk_faster_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_faster_up
+F: Anda 1 quadrado para cima, muito rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_faster_up
+E:     walk_faster_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_faster_left
+F: Anda 1 quadrado para a esquerda, muito rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_faster_left
+E:     walk_faster_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_faster_right
+F: Anda 1 quadrado para a direita, muito rápido.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_faster_right
+E:     walk_faster_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# slide_down
+F: Desliza 1 quadrado para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     slide_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# slide_up
+F: Desliza 1 quadrado para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     slide_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# slide_left
+F: Desliza 1 quadrado para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     slide_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# slide_right
+F: Desliza 1 quadrado para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     slide_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# player_run_down
+F: Corre 1 quadrado para baixo. Use no jogador (o sprite precisa ter animação de corrida).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     player_run_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# player_run_up
+F: Corre 1 quadrado para cima. Use no jogador (o sprite precisa ter animação de corrida).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     player_run_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# player_run_left
+F: Corre 1 quadrado para a esquerda. Use no jogador (o sprite precisa ter animação de corrida).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     player_run_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# player_run_right
+F: Corre 1 quadrado para a direita. Use no jogador (o sprite precisa ter animação de corrida).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     player_run_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# start_anim_in_direction
+F: Inicia a animação do sprite na direção para onde ele está olhando.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     start_anim_in_direction
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_special_down
+F: Pulo especial para baixo, como o de entrar ou sair do Surf.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_special_down
+E:     jump_special_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_special_up
+F: Pulo especial para cima, como o de entrar ou sair do Surf.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_special_up
+E:     jump_special_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_special_left
+F: Pulo especial para a esquerda, como o de entrar ou sair do Surf.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_special_left
+E:     jump_special_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_special_right
+F: Pulo especial para a direita, como o de entrar ou sair do Surf.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_special_right
+E:     jump_special_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# face_player
+F: Vira o personagem de frente para o jogador.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     face_player
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# face_away_player
+F: Vira o personagem de costas para o jogador.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     face_away_player
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# lock_facing_direction
+F: Trava a direção do rosto: os próximos passos não viram o personagem (bom para andar de costas).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     lock_facing_direction
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# unlock_facing_direction
+F: Destrava a direção travada por lock_facing_direction.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     unlock_facing_direction
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_down
+F: Pula 1 quadrado para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_down
+E:     jump_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_up
+F: Pula 1 quadrado para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_up
+E:     jump_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_left
+F: Pula 1 quadrado para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_left
+E:     jump_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_right
+F: Pula 1 quadrado para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_right
+E:     jump_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_down
+F: Pula no mesmo lugar, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_down
+E:     jump_in_place_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_up
+F: Pula no mesmo lugar, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_up
+E:     jump_in_place_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_left
+F: Pula no mesmo lugar, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_left
+E:     jump_in_place_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_right
+F: Pula no mesmo lugar, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_right
+E:     jump_in_place_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_down_up
+F: Pula no lugar virando de baixo para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_down_up
+E:     jump_in_place_down_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_up_down
+F: Pula no lugar virando de cima para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_up_down
+E:     jump_in_place_up_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_left_right
+F: Pula no lugar virando da esquerda para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_left_right
+E:     jump_in_place_left_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# jump_in_place_right_left
+F: Pula no lugar virando da direita para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     jump_in_place_right_left
+E:     jump_in_place_right_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# face_original_direction
+F: Volta a olhar para a direção original do objeto.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     face_original_direction
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# nurse_joy_bow
+F: Faz a reverência da enfermeira Joy.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     nurse_joy_bow
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# enable_jump_landing_ground_effect
+F: Liga o efeito no chão (poeira etc.) ao cair de um pulo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     enable_jump_landing_ground_effect
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# disable_jump_landing_ground_effect
+F: Desliga o efeito no chão ao cair de um pulo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     disable_jump_landing_ground_effect
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# disable_anim
+F: Desliga a animação do sprite: ele se move sem mexer as pernas.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     disable_anim
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# restore_anim
+F: Religa a animação desligada por disable_anim.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     restore_anim
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# set_invisible
+F: Deixa o personagem invisível.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     set_invisible
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# set_visible
+F: Faz o personagem voltar a aparecer.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     set_visible
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# emote_exclamation_mark
+F: Mostra o balão com "!" sobre a cabeça (surpresa).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     emote_exclamation_mark
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# emote_question_mark
+F: Mostra o balão com "?" sobre a cabeça (dúvida).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     emote_question_mark
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# emote_heart
+F: Mostra o balão com coração sobre a cabeça.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     emote_heart
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# reveal_trainer
+F: Revela um treinador que estava escondido ou disfarçado.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     reveal_trainer
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# rock_smash_break
+F: Animação da pedra quebrando (Rock Smash). Use no objeto da pedra.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     rock_smash_break
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# cut_tree
+F: Animação da árvore sendo cortada (Cut). Use no objeto da árvore.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     cut_tree
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# set_fixed_priority
+F: Fixa a ordem de desenho do sprite (o que fica na frente de quê).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     set_fixed_priority
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# clear_fixed_priority
+F: Volta a ordem de desenho ao automático.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     clear_fixed_priority
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# init_affine_anim
+F: Prepara o sprite para animações de girar ou mudar de tamanho.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     init_affine_anim
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# clear_affine_anim
+F: Encerra o modo de girar ou mudar de tamanho.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     clear_affine_anim
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# hide_reflection
+F: Esconde o reflexo do personagem (água, gelo).
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     hide_reflection
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# show_reflection
+F: Volta a mostrar o reflexo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     show_reflection
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_down_start_affine
+F: Anda para baixo iniciando uma animação de giro/tamanho. Uso especial em cenas.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_down_start_affine
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_down_affine
+F: Anda para baixo com animação de giro/tamanho. Uso especial em cenas.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_down_affine
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_face_down
+F: Fica parado com a bike empinada, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_face_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_face_up
+F: Fica parado com a bike empinada, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_face_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_face_left
+F: Fica parado com a bike empinada, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_face_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_face_right
+F: Fica parado com a bike empinada, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_face_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_down
+F: Levanta a roda da frente da bike, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_up
+F: Levanta a roda da frente da bike, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_left
+F: Levanta a roda da frente da bike, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_right
+F: Levanta a roda da frente da bike, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_face_down
+F: Abaixa a roda da bike, parado, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_face_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_face_up
+F: Abaixa a roda da bike, parado, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_face_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_face_left
+F: Abaixa a roda da bike, parado, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_face_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_face_right
+F: Abaixa a roda da bike, parado, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_face_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_face_down
+F: Dá um pulinho no lugar com a bike empinada, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_face_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_face_up
+F: Dá um pulinho no lugar com a bike empinada, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_face_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_face_left
+F: Dá um pulinho no lugar com a bike empinada, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_face_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_face_right
+F: Dá um pulinho no lugar com a bike empinada, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_face_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_down
+F: Pula 1 quadrado para baixo com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_up
+F: Pula 1 quadrado para cima com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_left
+F: Pula 1 quadrado para a esquerda com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_hop_right
+F: Pula 1 quadrado para a direita com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_hop_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_jump_down
+F: Pulo longo para baixo com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_jump_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_jump_up
+F: Pulo longo para cima com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_jump_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_jump_left
+F: Pulo longo para a esquerda com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_jump_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_jump_right
+F: Pulo longo para a direita com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_jump_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_in_place_down
+F: Pedala no lugar com a bike empinada, olhando para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_in_place_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_in_place_up
+F: Pedala no lugar com a bike empinada, olhando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_in_place_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_in_place_left
+F: Pedala no lugar com a bike empinada, olhando para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_in_place_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_in_place_right
+F: Pedala no lugar com a bike empinada, olhando para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_in_place_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_move_down
+F: Empina a bike enquanto avança para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_move_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_move_up
+F: Empina a bike enquanto avança para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_move_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_move_left
+F: Empina a bike enquanto avança para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_move_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_pop_wheelie_move_right
+F: Empina a bike enquanto avança para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_pop_wheelie_move_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_move_down
+F: Anda para baixo com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_move_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_move_up
+F: Anda para cima com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_move_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_move_left
+F: Anda para a esquerda com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_move_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_wheelie_move_right
+F: Anda para a direita com a bike empinada.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_wheelie_move_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_move_down
+F: Abaixa a roda enquanto avança para baixo.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_move_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_move_up
+F: Abaixa a roda enquanto avança para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_move_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_move_left
+F: Abaixa a roda enquanto avança para a esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_move_left
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# acro_end_wheelie_move_right
+F: Abaixa a roda enquanto avança para a direita.
+U: Vai dentro de um bloco movement, chamado por applymovement. Use no jogador montado na Acro Bike
+E: movement Mapa_Movement_Cena {
+E:     acro_end_wheelie_move_right
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_diag_northwest
+F: Anda 1 quadrado na diagonal, para cima e à esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_diag_northwest
+E:     walk_diag_northwest * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_diag_northeast
+F: Anda 1 quadrado na diagonal, para cima e à direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_diag_northeast
+E:     walk_diag_northeast * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_diag_southwest
+F: Anda 1 quadrado na diagonal, para baixo e à esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_diag_southwest
+E:     walk_diag_southwest * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_diag_southeast
+F: Anda 1 quadrado na diagonal, para baixo e à direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_diag_southeast
+E:     walk_diag_southeast * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_diag_northwest
+F: Anda devagar 1 quadrado na diagonal, para cima e à esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_diag_northwest
+E:     walk_slow_diag_northwest * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_diag_northeast
+F: Anda devagar 1 quadrado na diagonal, para cima e à direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_diag_northeast
+E:     walk_slow_diag_northeast * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_diag_southwest
+F: Anda devagar 1 quadrado na diagonal, para baixo e à esquerda.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_diag_southwest
+E:     walk_slow_diag_southwest * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_diag_southeast
+F: Anda devagar 1 quadrado na diagonal, para baixo e à direita.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_diag_southeast
+E:     walk_slow_diag_southeast * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# lock_anim
+F: Congela a animação do sprite no quadro atual.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     lock_anim
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# unlock_anim
+F: Libera a animação congelada por lock_anim.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     unlock_anim
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_left_affine
+F: Anda para a esquerda com animação de giro/tamanho. Uso especial em cenas.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_left_affine
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_right_affine
+F: Anda para a direita com animação de giro/tamanho. Uso especial em cenas.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_right_affine
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# levitate
+F: Faz o personagem flutuar, subindo e descendo.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     levitate
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# stop_levitate
+F: Para a flutuação.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     stop_levitate
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# destroy_extra_task
+F: Para a flutuação deixando o personagem no alto.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     destroy_extra_task
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# figure_8
+F: Move o personagem desenhando um número 8.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     figure_8
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# fly_up
+F: O personagem sai voando para cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     fly_up
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# fly_down
+F: O personagem chega voando de cima.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     fly_down
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# emote_double_exclamation_mark
+F: Mostra o balão com "!!" sobre a cabeça.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     emote_double_exclamation_mark
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# emote_x
+F: Mostra o balão com "X" sobre a cabeça.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     emote_x
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_stairs_down
+F: Anda devagar para baixo em escada lateral.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_stairs_down
+E:     walk_slow_stairs_down * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_stairs_up
+F: Anda devagar para cima em escada lateral.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_stairs_up
+E:     walk_slow_stairs_up * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_stairs_left
+F: Anda devagar para a esquerda em escada lateral.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_stairs_left
+E:     walk_slow_stairs_left * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# walk_slow_stairs_right
+F: Anda devagar para a direita em escada lateral.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     walk_slow_stairs_right
+E:     walk_slow_stairs_right * 3    # repete 3 vezes
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# exit_pokeball
+F: Animação do Pokémon saindo da Poké Bola.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     exit_pokeball
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# enter_pokeball
+F: Animação do Pokémon entrando na Poké Bola.
+U: Vai dentro de um bloco movement, chamado por applymovement
+E: movement Mapa_Movement_Cena {
+E:     enter_pokeball
+E: }
+E: applymovement(LOCALID_X, Mapa_Movement_Cena)
+E: waitmovement(0)
+# step_end
+F: Marca o fim da lista de movimentos. No poryscript é colocado sozinho, não precisa escrever.
+U: Não escreva em scripts poryscript

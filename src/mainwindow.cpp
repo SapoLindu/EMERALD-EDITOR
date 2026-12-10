@@ -1,4 +1,6 @@
 #include "mainwindow.h"
+#include "ui/moveseditor.h"
+#include <memory>
 #include "ui_mainwindow.h"
 #include "project.h"
 #include "log.h"
@@ -10,6 +12,11 @@
 #include "customattributesframe.h"
 #include "scripting.h"
 #include "adjustingstackedwidget.h"
+#include "homescreen.h"
+#include "trainerspage.h"
+#include "pokemonpage.h"
+#include "itemspage.h"
+#include "owspritepage.h"
 #include "eventpixmapitem.h"
 #include "editcommands.h"
 #include "flowlayout.h"
@@ -212,6 +219,7 @@ void MainWindow::initWindow() {
 
 #ifndef QT_QML_LIB
     ui->actionCustom_Scripts->setVisible(false);
+    initScriptTabs();
     missingModules.append(" 'qml'");
 #endif
 
@@ -277,6 +285,17 @@ void MainWindow::initExtraShortcuts() {
     pasteAction->setShortcut(QKeySequence("Ctrl+V"));
     connect(pasteAction, &QAction::triggered, this, &MainWindow::paste);
     ui->menuEdit->addAction(pasteAction);
+
+    auto *homeAction = new QAction(QString::fromUtf8("Tela inicial"), this);
+    homeAction->setObjectName("actionHome_Screen");
+    homeAction->setShortcut(QKeySequence("Ctrl+G"));
+    connect(homeAction, &QAction::triggered, this, [this]() {
+        if (this->editor && this->editor->project && !this->homeProjectDir.isEmpty())
+            showHomeScreen(this->homeProjectDir);
+    });
+    ui->menuView->addSeparator();
+    ui->menuView->addAction(homeAction);
+    this->addAction(homeAction); // mantem Ctrl+G com o menu View escondido
 }
 
 QObjectList MainWindow::shortcutableObjects() const {
@@ -299,6 +318,14 @@ void MainWindow::applyUserShortcuts() {
     for (auto *shortcut : findChildren<Shortcut *>())
         if (!shortcut->objectName().isEmpty())
             shortcut->setKeys(shortcutsConfig.userShortcuts(shortcut));
+
+    // Conflito Ctrl+G: config antigo pode manter Ctrl+G no Show Grid
+    if (ui->actionShow_Grid->shortcuts().contains(QKeySequence("Ctrl+G")))
+        ui->actionShow_Grid->setShortcut(QKeySequence("G"));
+    if (auto *homeAct = findChild<QAction *>("actionHome_Screen")) {
+        if (homeAct->shortcuts().isEmpty())
+            homeAct->setShortcut(QKeySequence("Ctrl+G"));
+    }
 }
 
 void MainWindow::initLogStatusBar() {
@@ -862,6 +889,7 @@ bool MainWindow::openProject(QString dir, bool initial) {
                 editor->layout);
     Scripting::cb_ProjectOpened(dir);
     setWindowDisabled(false);
+    showHomeScreen(dir);
     porysplash->stop();
     return true;
 }
@@ -947,6 +975,131 @@ void MainWindow::showProjectOpenFailure() {
 
 bool MainWindow::isProjectOpen() {
     return editor && editor->project;
+}
+
+void MainWindow::setHomeMode(bool on) {
+    if (this->inHomeMode == on) return;
+    this->inHomeMode = on;
+    ui->mapListContainer->setVisible(!on);
+    ui->mainTabBar->setVisible(!on);
+    const QList<QMenu *> hideInHome = {ui->menuEdit, ui->menuView, ui->menuTools, ui->menuHelp};
+    for (QMenu *m : hideInHome)
+        m->menuAction()->setVisible(!on);
+}
+
+void MainWindow::showTrainersPage() {
+    if (this->homeProjectDir.isEmpty())
+        return;
+    if (!this->trainersPage) {
+        this->trainersPage = new TrainersPage;
+        ui->mainStackedWidget->addWidget(this->trainersPage); // proximo indice depois da home
+        {   // Ctrl+S: com a pagina Trainers aberta, o Save do projeto fica desligado para nao brigar com o Ctrl+S dela
+            auto held = std::make_shared<bool>(false);
+            auto wasOn = std::make_shared<bool>(false);
+            connect(ui->mainStackedWidget, &QStackedWidget::currentChanged, this, [this, held, wasOn](int) {
+                const bool onTrainers = this->trainersPage && ui->mainStackedWidget->currentWidget() == this->trainersPage;
+                if (onTrainers && !*held) {
+                    *wasOn = ui->action_Save->isEnabled();
+                    ui->action_Save->setEnabled(false);
+                    *held = true;
+                } else if (!onTrainers && *held) {
+                    ui->action_Save->setEnabled(*wasOn);
+                    *held = false;
+                }
+            });
+        }
+        connect(this->trainersPage, &TrainersPage::backClicked, this, [this]() {
+            showHomeScreen(this->homeProjectDir);
+        });
+    }
+    this->trainersPage->loadProject(this->homeProjectDir);
+    ui->mainStackedWidget->setCurrentWidget(this->trainersPage);
+    setHomeMode(true);
+}
+
+void MainWindow::showPokemonPage() {
+    if (this->homeProjectDir.isEmpty())
+        return;
+    if (!this->pokemonPage) {
+        this->pokemonPage = new PokemonPage;
+        ui->mainStackedWidget->addWidget(this->pokemonPage);
+        connect(this->pokemonPage, &PokemonPage::backClicked, this, [this]() {
+            showHomeScreen(this->homeProjectDir);
+        });
+    }
+    this->pokemonPage->loadProject(this->homeProjectDir);
+    ui->mainStackedWidget->setCurrentWidget(this->pokemonPage);
+    setHomeMode(true);
+}
+
+void MainWindow::showMovesPage() {
+    if (this->homeProjectDir.isEmpty()) return;
+    if (!this->movesPage) {
+        this->movesPage = new MovesPage;
+        ui->mainStackedWidget->addWidget(this->movesPage);
+        this->movesPage->onBack = [this]() { showHomeScreen(this->homeProjectDir); };
+    }
+    this->movesPage->loadProject(this->homeProjectDir);
+    ui->mainStackedWidget->setCurrentWidget(this->movesPage);
+    setHomeMode(true);
+}
+
+void MainWindow::showItemsPage() {
+    if (this->homeProjectDir.isEmpty())
+        return;
+    if (!this->itemsPage) {
+        this->itemsPage = new ItemsPage;
+        ui->mainStackedWidget->addWidget(this->itemsPage);
+        connect(this->itemsPage, &ItemsPage::backClicked, this, [this]() {
+            showHomeScreen(this->homeProjectDir);
+        });
+    }
+    this->itemsPage->loadProject(this->homeProjectDir);
+    ui->mainStackedWidget->setCurrentWidget(this->itemsPage);
+    setHomeMode(true);
+}
+
+void MainWindow::showHomeScreen(const QString &projectDir) {
+    if (this->pokemonPage && ui->mainStackedWidget->currentWidget() == this->pokemonPage && !this->pokemonPage->confirmLeave())
+        return;
+    if (this->trainersPage && ui->mainStackedWidget->currentWidget() == this->trainersPage && !this->trainersPage->confirmLeave())
+        return;
+    if (this->itemsPage && ui->mainStackedWidget->currentWidget() == this->itemsPage && !this->itemsPage->confirmLeave())
+        return;
+    if (this->movesPage && ui->mainStackedWidget->currentWidget() == this->movesPage && !this->movesPage->confirmLeave())
+        return;
+    this->homeProjectDir = projectDir;
+    if (!this->homeScreen) {
+        this->homeScreen = new HomeScreen;
+        ui->mainStackedWidget->addWidget(this->homeScreen); // vira o ultimo indice, nao mexe nos existentes
+        connect(this->homeScreen, &HomeScreen::mapsClicked, this, [this]() {
+            on_mainTabBar_tabBarClicked(MainTab::Map);
+        });
+        connect(this->homeScreen, &HomeScreen::pokemonClicked, this, &MainWindow::showPokemonPage);
+        connect(this->homeScreen, &HomeScreen::trainersClicked, this, &MainWindow::showTrainersPage);
+        connect(this->homeScreen, &HomeScreen::owClicked, this, [this]() {
+            if (this->homeProjectDir.isEmpty())
+                return;
+            if (!this->owPage) {
+                this->owPage = new OwSpritePage;
+                ui->mainStackedWidget->addWidget(this->owPage);
+                connect(this->owPage, &OwSpritePage::backClicked, this, [this]() {
+                    showHomeScreen(this->homeProjectDir);
+                });
+            }
+            this->owPage->loadProject(this->homeProjectDir);
+            ui->mainStackedWidget->setCurrentWidget(this->owPage);
+            setHomeMode(true);
+        });
+        connect(this->homeScreen, &HomeScreen::movesClicked,    this, &MainWindow::showMovesPage);
+        connect(this->homeScreen, &HomeScreen::itemsClicked,    this, &MainWindow::showItemsPage);
+    }
+    QPixmap mapPreview;
+    if (this->editor && this->editor->layout)
+        mapPreview = this->editor->layout->pixmap;
+    this->homeScreen->loadProject(projectDir, mapPreview);
+    ui->mainStackedWidget->setCurrentWidget(this->homeScreen);
+    setHomeMode(true);
 }
 
 bool MainWindow::setInitialMap() {
@@ -2261,6 +2414,7 @@ void MainWindow::on_mapViewTab_tabBarClicked(int index)
 
 void MainWindow::on_mainTabBar_tabBarClicked(int index)
 {
+    setHomeMode(false);
     int oldIndex = ui->mainTabBar->currentIndex();
     ui->mainTabBar->setCurrentIndex(index);
     if (index != oldIndex)
@@ -3292,6 +3446,7 @@ bool MainWindow::closeProject() {
     }
     editor->closeProject();
     clearProjectUI();
+    setHomeMode(false);
     refreshRecentProjectsMenu();
     setWindowDisabled(true);
     updateWindowTitle();
@@ -3306,6 +3461,14 @@ void MainWindow::on_action_Exit_triggered() {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
+    if (!confirmCloseScripts()) {
+        event->ignore();
+        return;
+    }
+    if (this->trainersPage && !this->trainersPage->confirmLeave()) {
+        event->ignore();
+        return;
+    }
     if (!closeProject()) {
         event->ignore();
         return;

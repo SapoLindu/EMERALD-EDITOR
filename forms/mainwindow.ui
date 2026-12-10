@@ -3221,7 +3221,7 @@
     <string>Show Grid</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+G</string>
+    <string>G</string>
    </property>
   </action>
   <action name="actionGrid_Settings">

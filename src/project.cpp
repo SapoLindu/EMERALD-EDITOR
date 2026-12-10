@@ -3209,6 +3209,34 @@ QPixmap Project::getEventPixmap(const QString &gfxName, int frame, bool hFlip) {
         return pixmap;
     }
 
+    // OBJ_EVENT_GFX_SPECIES(NOME): desenha o icone da especie como previa (primeiro frame)
+    static const QString speciesMacro = "OBJ_EVENT_GFX_SPECIES(";
+    if (gfxName.startsWith(speciesMacro) && gfxName.endsWith(")")) {
+        const QString species = "SPECIES_" + gfxName.mid(speciesMacro.length(), gfxName.length() - speciesMacro.length() - 1);
+        // sprite follower: graphics/pokemon/<especie>/overworld.png (faixa horizontal de frames quadrados, frame 0 = de frente)
+        QImage icon(QString("%1/graphics/pokemon/%2/overworld.png").arg(this->root).arg(species.mid(8).toLower()));
+        if (!icon.isNull()) {
+            int followerSize = icon.height();
+            int followerCols = icon.width() / followerSize;
+            if (followerCols < 1)
+                followerCols = 1;
+            icon = icon.copy(((frame * 2) % followerCols) * followerSize, 0, followerSize, followerSize);  // follower: 2 frames por direcao (baixo, cima, esquerda)
+            if (hFlip)
+                icon = icon.transformed(QTransform().scale(-1, 1));
+        } else {
+            // sem overworld.png (forma com subpasta etc.): usa o icone da especie
+            icon = QImage(getDefaultSpeciesIconPath(species));
+            if (icon.isNull())
+                return QPixmap();
+            icon = icon.copy(0, 0, icon.width(), icon.height() / 2);
+        }
+        if (icon.colorCount() > 0)
+            icon.setColor(0, qRgba(0, 0, 0, 0));
+        pixmap = QPixmap::fromImage(icon);
+        QPixmapCache::insert(cacheKey, pixmap);
+        return pixmap;
+    }
+
     EventGraphics* gfx = this->eventGraphicsMap.value(gfxName, nullptr);
     if (!gfx) {
         // String was not mapped directly to graphics data.

@@ -192,6 +192,63 @@ void EventFrame::populateDropdown(NoScrollComboBox * combo, const QStringList &i
     combo->setTextItem(savedText);
 }
 
+#include <QDateTime>
+#include <QPushButton>
+#include <QTimer>
+#include <QMetaObject>
+
+// Botao "Edit Script": aparece so se o combo tem um label (nao vazio, nao 0x0).
+// Usa timer porque os frames chamam combo->disconnect() em connectSignals, o que apagaria qualquer connect no combo.
+// prototipos (definidos em scriptpage.cpp)
+bool scriptLabelExiste(const QString &label, const QString &scriptsPath, bool forcar);
+void scriptCacheInvalidar();
+QString criarScriptNpc(QWidget *parent, const QString &scriptsPath, const QString &inicial);
+
+void EventFrame::addEditScriptButton(NoScrollComboBox *combo) {
+    QPushButton *btn = new QPushButton("Edit Script", this);
+    btn->setToolTip(Util::toHtmlParagraph("Abre o script deste evento no editor; se o script nao existe, cria um novo."));
+    this->layout_contents->addWidget(btn);
+
+    // so consulta o disco quando o frame esta visivel e o texto mudou (ou de tempos em tempos)
+    QTimer *timer = new QTimer(btn);
+    connect(timer, &QTimer::timeout, btn, [this, combo, btn]() {
+        if (!this->isVisible()) return;
+        const QString t = combo->currentText().trimmed();
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (btn->property("init").toBool() && btn->property("k").toString() == t
+                && now - btn->property("w").toLongLong() < 5000) return;
+        btn->setProperty("init", true);
+        btn->setProperty("k", t);
+        btn->setProperty("w", now);
+        const bool vazio = t.isEmpty() || t == "0x0" || t == "NULL";
+        bool existe = false;
+        Map *map = this->event ? this->event->getMap() : nullptr;
+        if (!vazio && map) existe = scriptLabelExiste(t, map->getScriptsFilepath(), false);
+        btn->setText(existe ? "Edit Script" : "Create Script");
+    });
+    timer->start(250);
+
+    connect(btn, &QPushButton::clicked, this, [this, combo, btn]() {
+        Map *map = this->event ? this->event->getMap() : nullptr;
+        if (!map) return;
+        const QString label = combo->currentText().trimmed();
+        const bool vazio = label.isEmpty() || label == "0x0" || label == "NULL";
+        const QString sp = map->getScriptsFilepath();
+        if (!vazio && scriptLabelExiste(label, sp, true)) {
+            QMetaObject::invokeMethod(this->window(), "showScriptPage", Q_ARG(QString, label));
+            return;
+        }
+        const QString novo = criarScriptNpc(this->window(), sp, vazio ? QString() : label);
+        if (novo.isEmpty()) return;
+        combo->setTextItem(novo);
+        if (combo->currentText().trimmed() != novo) combo->setCurrentText(novo);
+        btn->setProperty("init", false);
+        QTimer::singleShot(200, this, [this, novo]() {
+            QMetaObject::invokeMethod(this->window(), "showScriptPage", Q_ARG(QString, novo));
+        });
+    });
+}
+
 void EventFrame::populateScriptDropdown(NoScrollComboBox * combo, Project * project) {
     // The script dropdown and autocomplete are populated with scripts used by the map's events and from its scripts file.
     Map *map = this->event ? this->event->getMap() : nullptr;
@@ -270,6 +327,16 @@ void ObjectFrame::setup() {
     this->combo_movement->setToolTip(combo_movement_toolTip);
     l_form_movement->addRow("Movement", this->combo_movement);
     this->layout_contents->addLayout(l_form_movement);
+
+    // pokemon (atalho: grava OBJ_EVENT_GFX_SPECIES(NOME) no graphics_id)
+    QFormLayout *l_form_species = new QFormLayout();
+    this->combo_species = new NoScrollComboBox(this);
+    this->combo_species->setEditable(true);
+    this->combo_species->setInsertPolicy(QComboBox::NoInsert);
+    this->combo_species->setToolTip(Util::toHtmlParagraph("Escolha um Pokemon para usar o sprite seguidor dele "
+                                                          "(grava OBJ_EVENT_GFX_SPECIES(NOME) no graphics id)."));
+    l_form_species->addRow("Pokemon", this->combo_species);
+    this->layout_contents->addLayout(l_form_species);
     
     // movement radii
     QFormLayout *l_form_radii_xy = new QFormLayout();
@@ -309,6 +376,7 @@ void ObjectFrame::setup() {
 
     l_form_script->addRow("Script", l_hbox_scr);
     this->layout_contents->addLayout(l_form_script);
+    addEditScriptButton(this->combo_script);
 
     // event flag
     QFormLayout *l_form_flag = new QFormLayout();
@@ -359,6 +427,20 @@ void ObjectFrame::connectSignals(MainWindow *window) {
         this->object->modify();
     });
     connect(this->object->getPixmapItem(), &EventPixmapItem::rendered, this->label_icon, &QLabel::setPixmap);
+
+    // pokemon -> graphics id
+    this->combo_species->disconnect();
+    connect(this->combo_species, &QComboBox::currentTextChanged, [this](const QString &text) {
+        if (text.isEmpty() || this->combo_species->findText(text) < 0) return;
+        const QString gfx = QString("OBJ_EVENT_GFX_SPECIES(%1)").arg(text);
+        {
+            const QSignalBlocker blocker(this->combo_sprite);
+            this->combo_sprite->setTextItem(gfx);
+        }
+        this->object->setGfx(gfx);
+        this->object->getPixmapItem()->render(this->project);
+        this->object->modify();
+    });
 
     // movement
     this->combo_movement->disconnect();
@@ -431,6 +513,17 @@ void ObjectFrame::initialize() {
     // movement
     this->combo_movement->setTextItem(this->object->getMovement());
 
+    // pokemon (se o gfx atual for a macro de especie)
+    {
+        const QString gfx = this->object->getGfx();
+        static const QString macro = "OBJ_EVENT_GFX_SPECIES(";
+        const QSignalBlocker blockerSpecies(this->combo_species);
+        if (gfx.startsWith(macro) && gfx.endsWith(")"))
+            this->combo_species->setCurrentText(gfx.mid(macro.length(), gfx.length() - macro.length() - 1));
+        else
+            this->combo_species->setCurrentIndex(0);
+    }
+
     // radius
     this->spinner_radius_x->setValue(this->object->getRadiusX());
     this->spinner_radius_y->setValue(this->object->getRadiusY());
@@ -457,6 +550,17 @@ void ObjectFrame::populate(Project *project) {
     EventFrame::populate(project);
 
     populateDropdown(this->combo_sprite, project->gfxDefines.keys());
+    {
+        const QSignalBlocker blockerSpecies(this->combo_species);
+        QStringList names;
+        for (const QString &s : project->speciesNames) {
+            if (s.startsWith("SPECIES_") && s != "SPECIES_NONE")
+                names.append(s.mid(8));
+        }
+        this->combo_species->clear();
+        this->combo_species->addItem("");
+        this->combo_species->addItems(names);
+    }
     populateDropdown(this->combo_movement, project->movementTypes);
     populateDropdown(this->combo_flag, project->flagNames);
     populateDropdown(this->combo_trainer_type, project->trainerTypes);
@@ -706,6 +810,7 @@ void TriggerFrame::setup() {
     this->combo_script->setToolTip(combo_script_toolTip);
     l_form_script->addRow("Script", this->combo_script);
     this->layout_contents->addLayout(l_form_script);
+    addEditScriptButton(this->combo_script);
 
     // var combo
     QFormLayout *l_form_var = new QFormLayout();
@@ -850,6 +955,7 @@ void SignFrame::setup() {
     this->combo_script->setToolTip(combo_script_toolTip);
     l_form_script->addRow("Script", this->combo_script);
     this->layout_contents->addLayout(l_form_script);
+    addEditScriptButton(this->combo_script);
 
     // custom attributes
     EventFrame::initCustomAttributesTable();

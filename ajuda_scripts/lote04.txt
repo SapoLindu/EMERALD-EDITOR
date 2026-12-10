@@ -1,0 +1,507 @@
+# seteventmon
+F: Prepara uma batalha com um Pokémon de evento (marcado como encontro especial).
+U: Espécie, nível, item opcional; depois use dowildbattle
+E: seteventmon(SPECIES_MEW, 30)
+E: dowildbattle
+# setdynamicaifunc
+F: Define uma função em C que controla a inteligência da próxima batalha.
+U: Avançado: a função precisa existir no código
+E: setdynamicaifunc(MinhaFuncao)
+# setdynamicswitchaifunc
+F: Define uma função em C que decide as trocas da IA.
+U: Avançado: a função precisa existir no código
+E: setdynamicswitchaifunc(MinhaFuncao)
+# settotemboost
+F: Dá bônus de status a um Pokémon na próxima batalha (estilo totem).
+U: Posição na batalha (B_POSITION_*), depois ataque, defesa, velocidade, atq. especial, def. especial, precisão, evasão
+E: settotemboost(B_POSITION_OPPONENT_LEFT, 1, 1)
+# totemboost_atk1
+F: Sobe o Ataque em 1 estágio na próxima batalha.
+E: totemboost_atk1(B_POSITION_OPPONENT_LEFT)
+# totemboost_def1
+F: Sobe a Defesa em 1 estágio na próxima batalha.
+E: totemboost_def1(B_POSITION_OPPONENT_LEFT)
+# totemboost_speed1
+F: Sobe a Velocidade em 1 estágio na próxima batalha.
+E: totemboost_speed1(B_POSITION_OPPONENT_LEFT)
+# totemboost_spatk1
+F: Sobe o Ataque Especial em 1 estágio na próxima batalha.
+E: totemboost_spatk1(B_POSITION_OPPONENT_LEFT)
+# totemboost_spdef1
+F: Sobe a Defesa Especial em 1 estágio na próxima batalha.
+E: totemboost_spdef1(B_POSITION_OPPONENT_LEFT)
+# totemboost_acc1
+F: Sobe a Precisão em 1 estágio na próxima batalha.
+E: totemboost_acc1(B_POSITION_OPPONENT_LEFT)
+# totemboost_evas1
+F: Sobe a Evasão em 1 estágio na próxima batalha.
+E: totemboost_evas1(B_POSITION_OPPONENT_LEFT)
+# totemboost_atk2
+F: Sobe o Ataque em 2 estágios na próxima batalha.
+E: totemboost_atk2(B_POSITION_OPPONENT_LEFT)
+# totemboost_def2
+F: Sobe a Defesa em 2 estágios na próxima batalha.
+E: totemboost_def2(B_POSITION_OPPONENT_LEFT)
+# totemboost_speed2
+F: Sobe a Velocidade em 2 estágios na próxima batalha.
+E: totemboost_speed2(B_POSITION_OPPONENT_LEFT)
+# totemboost_spatk2
+F: Sobe o Ataque Especial em 2 estágios na próxima batalha.
+E: totemboost_spatk2(B_POSITION_OPPONENT_LEFT)
+# totemboost_spdef2
+F: Sobe a Defesa Especial em 2 estágios na próxima batalha.
+E: totemboost_spdef2(B_POSITION_OPPONENT_LEFT)
+# totemboost_acc2
+F: Sobe a Precisão em 2 estágios na próxima batalha.
+E: totemboost_acc2(B_POSITION_OPPONENT_LEFT)
+# totemboost_evas2
+F: Sobe a Evasão em 2 estágios na próxima batalha.
+E: totemboost_evas2(B_POSITION_OPPONENT_LEFT)
+# ai_vs_ai_battle
+F: Faz dois treinadores controlados pelo jogo lutarem entre si.
+E: ai_vs_ai_battle(TRAINER_A, TRAINER_B)
+# canhypertrain
+F: Confere se um status pode receber Hyper Training. VAR_RESULT = TRUE ou FALSE.
+U: Status (STAT_*), posição no time
+E: canhypertrain(STAT_ATK, 0)
+# hypertrain
+F: Faz Hyper Training num status do Pokémon.
+E: hypertrain(STAT_ATK, 0)
+# hasgigantamaxfactor
+F: Confere se o Pokémon tem o fator Gigantamax. Resposta em VAR_RESULT.
+E: hasgigantamaxfactor(0)
+# togglegigantamaxfactor
+F: Liga ou desliga o fator Gigantamax. Não funciona no Melmetal.
+U: VAR_RESULT = TRUE se deu certo
+E: togglegigantamaxfactor(0)
+# randomelement
+F: Sorteia um dos valores da lista e guarda em VAR_RESULT.
+E: randomelement(SPECIES_TREECKO, SPECIES_TORCHIC, SPECIES_MUDKIP)
+# randompercentage
+F: Sorteio por porcentagem: VAR_RESULT = TRUE com a chance informada.
+E: randompercentage(25)
+E: if (var(VAR_RESULT) == TRUE) { ... }
+# setstatus1
+F: Causa um status (veneno, sono etc.) num Pokémon do time.
+U: STATUS1_*, posição; posição maior ou igual a PARTY_SIZE atinge o time todo
+E: setstatus1(STATUS1_POISON, 0)
+# setko
+F: Zera o HP de um Pokémon do time (desmaia).
+E: setko(0)
+# checkteratype
+F: Guarda em VAR_RESULT o tipo Tera do Pokémon.
+E: checkteratype(0)
+# setteratype
+F: Muda o tipo Tera do Pokémon.
+U: TYPE_*, posição no time
+E: setteratype(TYPE_FIRE, 0)
+# getdaycaregfx
+F: Lê espécies e formas dos Pokémon do Day Care; a quantidade vai para VAR_RESULT.
+E: getdaycaregfx(VAR_0x8004, VAR_0x8005, VAR_0x8006, VAR_0x8007)
+# playfirstmoncry
+F: Toca o grito do primeiro Pokémon vivo do time.
+E: playfirstmoncry
+# bufferlivemonnickname
+F: Guarda o apelido do primeiro Pokémon vivo para usar no texto.
+E: bufferlivemonnickname(STR_VAR_1)
+# getfolloweraction
+F: Executa a reação do Pokémon que segue o jogador.
+E: getfolloweraction
+# isfollowerfieldmoveuser
+F: Confere se quem usa o golpe de campo é o Pokémon seguidor.
+U: Variável que recebe a resposta
+E: isfollowerfieldmoveuser(VAR_RESULT)
+# getdirectiontoface
+F: Calcula para onde um objeto precisa virar para encarar outro.
+U: Variável, objeto que vira, objeto alvo
+E: getdirectiontoface(VAR_0x8004, LOCALID_X, LOCALID_PLAYER)
+# setwilddoubleflag
+F: Faz a próxima batalha selvagem ser em dupla (2 seus contra 1 ou mais).
+U: Usado junto com createmon
+E: setwilddoubleflag
+# stoporasdowsing
+F: Desliga a Dowsing Machine (estilo ORAS).
+E: stoporasdowsing
+# showitemdescription
+F: Mostra a janela com a descrição do item obtido.
+U: Depende da config OW_SHOW_ITEM_DESCRIPTIONS
+E: showitemdescription
+# showberrydescription
+F: Mostra a janela com a descrição da berry obtida.
+E: showberrydescription
+# hideitemdescription
+F: Fecha a janela de descrição do item.
+E: hideitemdescription
+# removeallitem
+F: Remove todas as unidades de um item; a quantidade removida vai para VAR_RESULT.
+E: removeallitem(ITEM_POTION)
+# getobjectxy
+F: Guarda a posição de um objeto em duas variáveis.
+U: Objeto, CURRENT_POSITION (atual) ou TEMPLATE_POSITION (original), variável x, variável y
+E: getobjectxy(LOCALID_X, CURRENT_POSITION, VAR_0x8004, VAR_0x8005)
+# getobjecttemplatexy
+F: Guarda a posição original de um objeto.
+U: Use getobjectxy com TEMPLATE_POSITION, que é mais claro
+E: getobjectxy(LOCALID_X, TEMPLATE_POSITION, VAR_0x8004, VAR_0x8005)
+# getobjectcurrentxy
+F: Guarda a posição atual de um objeto.
+U: Use getobjectxy com CURRENT_POSITION, que é mais claro
+E: getobjectxy(LOCALID_X, CURRENT_POSITION, VAR_0x8004, VAR_0x8005)
+# checkobjectat
+F: Confere se há um objeto na posição x, y.
+U: x, y, variável opcional (padrão VAR_RESULT)
+E: checkobjectat(10, 5)
+# getobjectfacingdirection
+F: Guarda numa variável para onde o objeto está olhando.
+E: getobjectfacingdirection(LOCALID_X, VAR_0x8004)
+# getseenmon
+F: Confere se a espécie já foi vista na Pokédex. VAR_RESULT.
+E: getseenmon(SPECIES_PIKACHU)
+# getcaughtmon
+F: Confere se a espécie já foi capturada. VAR_RESULT.
+E: getcaughtmon(SPECIES_PIKACHU)
+# setseenmon
+F: Marca a espécie como vista na Pokédex.
+E: setseenmon(SPECIES_PIKACHU)
+# setcaughtmon
+F: Marca a espécie como capturada na Pokédex.
+E: setcaughtmon(SPECIES_PIKACHU)
+# checkspecies
+F: Confere se o jogador tem a espécie no time.
+U: Modo opcional: NO_PARTY_SCREEN (automático) ou OPEN_PARTY_SCREEN (jogador escolhe)
+E: checkspecies(SPECIES_PIKACHU)
+E: if (var(VAR_RESULT) == TRUE) { ... }
+# checkspecies_choose
+F: Abre o time para o jogador escolher e confere se é a espécie pedida.
+E: checkspecies_choose(SPECIES_PIKACHU)
+# hidefollower
+F: Guarda o Pokémon seguidor na Poké Bola.
+U: Por padrão espera o movimento terminar
+E: hidefollower
+# increasedifficulty
+F: Aumenta a dificuldade do jogo em um nível.
+E: increasedifficulty
+# decreasedifficulty
+F: Diminui a dificuldade do jogo em um nível.
+E: decreasedifficulty
+# getdifficulty
+F: Guarda a dificuldade atual numa variável.
+E: getdifficulty(VAR_0x8004)
+# setdifficulty
+F: Define a dificuldade do jogo.
+U: DIFFICULTY_*
+E: setdifficulty(DIFFICULTY_HARD)
+# forcesave
+F: Salva o jogo no meio do script.
+U: Coloque release ou closemessage logo depois
+E: forcesave
+E: release
+# cant_see
+F: Impede o treinador de enxergar o jogador (conversar com ele ainda funciona).
+U: Vai no script do treinador
+E: cant_see
+# cant_see_if
+F: Impede o treinador de enxergar o jogador conforme a última comparação.
+U: Prefira as versões prontas, como cant_see_if_set
+E: cant_see_if_set(FLAG_X)
+# cant_see_if_set
+F: O treinador não enxerga o jogador se a flag estiver ligada.
+E: cant_see_if_set(FLAG_X)
+# cant_see_if_unset
+F: O treinador não enxerga o jogador se a flag estiver desligada.
+E: cant_see_if_unset(FLAG_X)
+# cant_see_if_trainerflag_set
+F: Não enxerga se aquele treinador já foi vencido.
+E: cant_see_if_trainerflag_set(TRAINER_X)
+# cant_see_if_trainerflag_unset
+F: Não enxerga se aquele treinador ainda não foi vencido.
+E: cant_see_if_trainerflag_unset(TRAINER_X)
+# cant_see_if_eq
+F: Não enxerga se os dois valores forem iguais.
+E: cant_see_if_eq(VAR_X, 1)
+# cant_see_if_ne
+F: Não enxerga se os valores forem diferentes.
+E: cant_see_if_ne(VAR_X, 1)
+# cant_see_if_lt
+F: Não enxerga se o primeiro for menor.
+E: cant_see_if_lt(VAR_X, 1)
+# cant_see_if_gt
+F: Não enxerga se o primeiro for maior.
+E: cant_see_if_gt(VAR_X, 1)
+# cant_see_if_le
+F: Não enxerga se o primeiro for menor ou igual.
+E: cant_see_if_le(VAR_X, 1)
+# cant_see_if_ge
+F: Não enxerga se o primeiro for maior ou igual.
+E: cant_see_if_ge(VAR_X, 1)
+# setmultitrainerbattle
+F: Prepara uma batalha em dupla com parceiro contra dois treinadores.
+U: Treinador A, texto dele ao perder, treinador B, texto, parceiro
+E: setmultitrainerbattle(TRAINER_A, Texto_A, TRAINER_B, Texto_B, PARTNER_X)
+# facilitytrainerbattle
+F: Batalha da Battle Pyramid ou do Trainer Hill.
+U: Argumento: constante da instalação
+# dofacilitytrainerbattle
+F: Começa na hora a batalha da instalação informada.
+U: Usado nos scripts da Pyramid e do Trainer Hill
+# ingame_trade
+F: Troca de Pokémon com um NPC.
+U: ID da troca, texto do pedido, script se recusar, script se mostrar o Pokémon errado, texto ao concluir
+E: ingame_trade(INGAME_TRADE_X, Texto_Quer, Mapa_Recusou, Mapa_Errado, Texto_Obrigado)
+# move_tutor
+F: NPC que ensina um golpe.
+U: Golpe, texto da pergunta, texto para escolher o Pokémon, script se recusar, script se ensinar; flag opcional (só uma vez)
+E: move_tutor(MOVE_SURF, Texto_Quer, Texto_Qual, Mapa_Recusou, Mapa_Ensinou)
+# chooseboxmon
+F: Abre o PC para o jogador escolher um Pokémon.
+U: Tipo de seleção opcional (SELECT_PC_MON_*)
+E: chooseboxmon
+# pickpartymon
+F: Pega o primeiro Pokémon do time que atende ao tipo de seleção.
+U: SELECT_PC_MON_*
+E: pickpartymon(SELECT_PC_MON_NORMAL)
+# mappreview
+F: Mostra a tela de apresentação do mapa por um tempo.
+U: Duração em frames
+E: mappreview(120)
+# tryspecialevo
+F: Tenta evoluir os Pokémon que usam evolução disparada por script.
+U: Valor que o método de evolução espera; opcionais: permitir cancelar, tentar vários
+E: tryspecialevo(1)
+# setfollowernpc
+F: Faz um NPC do mapa seguir o jogador.
+U: Objeto, flags FNPC_* (include/constants/follower_npc.h), script ao falar, parceiro de batalha
+E: setfollowernpc(LOCALID_X, FNPC_ALL, Mapa_EventScript_Fala)
+# createfollowernpc
+F: Cria um NPC novo que segue o jogador.
+U: Gráfico OBJ_EVENT_GFX_*, flags FNPC_*, script, parceiro
+E: createfollowernpc(OBJ_EVENT_GFX_BOY_1, FNPC_ALL)
+# destroyfollowernpc
+F: Remove o NPC seguidor.
+E: destroyfollowernpc
+# facefollowernpc
+F: Vira o jogador e o NPC seguidor um para o outro.
+E: facefollowernpc
+# hidefollowernpc
+F: O NPC seguidor anda até o jogador e se esconde.
+U: Velocidade opcional: 0 lenta, 1 normal, 2 rápida, 3 muito rápida
+E: hidefollowernpc
+# checkfollowernpc
+F: Confere se há um NPC seguindo. VAR_RESULT.
+E: checkfollowernpc
+# updatefollowingmon
+F: Atualiza o Pokémon seguidor (use depois de mudar o time).
+E: updatefollowingmon
+# changefollowerbattler
+F: Troca o parceiro de batalha do NPC seguidor.
+E: changefollowerbattler(PARTNER_X)
+# setspeaker
+F: Define o nome de quem fala; a próxima mensagem mostra a caixa de nome.
+U: SP_NAME_* ou um texto seu
+E: setspeaker(Texto_NomeMae)
+E: msgbox(Texto_Fala)
+# giverandomberry
+F: Dá uma berry sorteada entre dois índices.
+U: Menor e maior índice
+E: giverandomberry(0, 5)
+# vsseeker_rematchid
+F: Consulta a revanche do VS Seeker para um ID.
+U: Usado nos scripts de revanche
+# setmoverelearnerstate
+F: Define o modo do relembrador de golpes.
+U: Argumento: constante de estado do relembrador
+# setstartingstatus
+F: Faz a próxima batalha começar com um efeito de campo. Dá para acumular.
+U: STARTING_STATUS_*
+E: setstartingstatus(STARTING_STATUS_X)
+# facetogether
+F: Vira dois personagens um de frente para o outro.
+U: Padrão: jogador e quem está sendo conversado
+E: facetogether
+# getoverworldwildencounterspecies
+F: Guarda a espécie de um Pokémon selvagem visível no mapa.
+U: Variável; objeto opcional (padrão: o último com quem falou)
+E: getoverworldwildencounterspecies(VAR_0x8004)
+# tryoverworldwildencounter
+F: Começa a batalha contra o Pokémon visível no mapa.
+E: tryoverworldwildencounter
+# overworldwildencounterapproach
+F: Faz o Pokémon do mapa vir até o jogador para batalhar.
+E: overworldwildencounterapproach
+# setstaticoutbreak
+F: Ativa um surto (outbreak) já cadastrado.
+U: Índice; 2º opcional: TRUE não substitui um surto ativo
+E: setstaticoutbreak(0)
+# setdynamicoutbreak
+F: Cria um surto com os dados que você escolher.
+U: Espécie, nível, 4 golpes, chance, dias, mapa
+E: setdynamicoutbreak(SPECIES_X, 10, MOVE_A, MOVE_B, MOVE_C, MOVE_D, 50, 2, MAP_X)
+# editoutbreak
+F: Altera o surto ativo; o que você não informar fica como está.
+E: editoutbreak(level=15)
+# clearactiveoutbreak
+F: Encerra o surto ativo.
+E: clearactiveoutbreak
+# startoutbreak
+F: Começa um surto novo, pronto (por índice) ou com seus dados.
+U: Por padrão falha se já houver um ativo
+E: startoutbreak(0)
+# checkhasactiveoutbreak
+F: Confere se há surto ativo. VAR_RESULT.
+E: checkhasactiveoutbreak
+# getmassoutbreakdata
+F: Lê um dado do surto salvo para uma variável.
+U: Variável, campo (enum MassOutbreakData)
+# msgreceiveditem
+F: Mostra sua mensagem com fanfarra e depois a de item guardado. Não adiciona o item.
+U: Texto, item, quantidade, fanfarra
+E: msgreceiveditem(Texto, ITEM_POTION)
+# giveitem_msg
+F: Dá o item e mostra a sua própria mensagem com fanfarra.
+U: Texto, item, quantidade
+E: giveitem_msg(Texto_Presente, ITEM_POTION, 1)
+# famechecker
+F: Libera uma entrada do Fame Checker (FireRed/LeafGreen).
+U: Pessoa, índice
+# set_gym_trainers_frlg
+F: Marca todos os treinadores de um ginásio como vencidos (conteúdo FRLG).
+U: Número do ginásio
+# braillemessage_wait
+F: Mostra mensagem em braille e espera o jogador apertar um botão.
+E: braillemessage_wait(Texto_Braille)
+# nop
+F: Não faz nada.
+# nop1
+F: Não faz nada.
+# goto_if
+F: Pula conforme o resultado da última comparação.
+U: Baixo nível: no poryscript use if
+# call_if
+F: Chama um script conforme o resultado da última comparação.
+U: Baixo nível: no poryscript use if
+# gotostd
+F: Pula para um script padrão do jogo (tabela gStdScripts).
+# callstd
+F: Chama um script padrão do jogo. É o que o msgbox usa por dentro.
+E: callstd(STD_OBTAIN_ITEM)
+# gotostd_if
+F: Pula para um script padrão conforme a última comparação.
+# callstd_if
+F: Chama um script padrão conforme a última comparação.
+# returnram
+F: O return de scripts que rodam da memória (Mystery Gift).
+# endram
+F: O end de scripts que rodam da memória (Mystery Gift).
+# setmysteryeventstatus
+F: Define o estado de um script de Mystery Event (MEVENT_STATUS_*).
+# loadword
+F: Baixo nível: guarda um valor de 4 bytes nos dados temporários do script.
+# loadbyte
+F: Baixo nível: guarda um byte nos dados temporários do script.
+# setptr
+F: Baixo nível: escreve um byte num endereço de memória. Erro aqui pode corromper o jogo.
+# loadbytefromptr
+F: Baixo nível: lê um byte de um endereço de memória.
+# setptrbyte
+F: Baixo nível: escreve um dado temporário num endereço de memória.
+# copylocal
+F: Baixo nível: copia entre dados temporários do script.
+# copybyte
+F: Baixo nível: copia um byte de um endereço para outro.
+# setorcopyvar
+F: Coloca um número na variável ou copia outra variável, conforme o que você passar.
+E: setorcopyvar(VAR_0x8000, ITEM_POTION)
+# compare
+F: Compara uma variável com um valor ou com outra variável.
+U: No poryscript use if (var(VAR_X) == 2)
+# compare_var_to_value
+F: Compara uma variável com um número (baixo nível; prefira if).
+# compare_var_to_var
+F: Compara duas variáveis (baixo nível; prefira if).
+# compare_local_to_local
+F: Baixo nível: compara dois dados temporários do script.
+# compare_local_to_value
+F: Baixo nível: compara um dado temporário com um valor.
+# compare_local_to_ptr
+F: Baixo nível: compara um dado temporário com a memória.
+# compare_ptr_to_local
+F: Baixo nível: compara a memória com um dado temporário.
+# compare_ptr_to_value
+F: Baixo nível: compara a memória com um valor.
+# compare_ptr_to_ptr
+F: Baixo nível: compara dois endereços de memória.
+# trycompare
+F: Comando interno usado por goto_if_eq e parecidos.
+# callnative
+F: Chama uma função em C direto.
+U: Avançado: a função precisa existir no código
+# gotonative
+F: Entrega o script a uma função em C até ela retornar TRUE.
+U: Avançado
+# formatwarp
+F: Comando interno que organiza os argumentos dos warps.
+# setvaddress
+F: Define o endereço base dos comandos "v" (usados em Mystery Gift).
+# vgoto
+F: goto para scripts de Mystery Gift.
+# vcall
+F: call para scripts de Mystery Gift.
+# vgoto_if
+F: goto_if para scripts de Mystery Gift.
+# vcall_if
+F: call_if para scripts de Mystery Gift.
+# vgoto_if_eq
+F: goto_if_eq para Mystery Gift.
+# vgoto_if_ne
+F: goto_if_ne para Mystery Gift.
+# vgoto_if_set
+F: Pula se a flag estiver ligada (Mystery Gift).
+# vgoto_if_unset
+F: Pula se a flag estiver desligada (Mystery Gift).
+# vmessage
+F: message para scripts de Mystery Gift.
+# vbuffermessage
+F: Prepara o texto de uma mensagem em Mystery Gift.
+# vbufferstring
+F: bufferstring para Mystery Gift.
+# trywondercardscript
+F: Roda o script salvo num Wonder Card, se houver um válido.
+E: trywondercardscript
+# setmodernfatefulencounter
+F: Marca um Pokémon do time como encontro especial de evento.
+E: setmodernfatefulencounter(0)
+# checkmodernfatefulencounter
+F: Confere a marca de evento. VAR_RESULT = TRUE quando NÃO está marcado.
+E: checkmodernfatefulencounter(0)
+# warpspinenter
+F: Teleporta mantendo a direção, com o personagem chegando girando.
+E: warpspinenter(MAP_X, 5, 7)
+# warpmossdeepgym
+F: Warp dos teletransportes do ginásio de Mossdeep.
+E: warpmossdeepgym(MAP_X, 5, 7)
+# initrotatingtilepuzzle
+F: Prepara o puzzle de piso giratório (Mossdeep / Trick House).
+U: TRUE se for o da Trick House
+E: initrotatingtilepuzzle(FALSE)
+# moverotatingtileobjects
+F: Move os objetos de uma cor no puzzle de piso giratório.
+U: Número do puzzle (cor)
+E: moverotatingtileobjects(0)
+# turnrotatingtileobjects
+F: Atualiza a direção dos objetos sobre o piso giratório.
+E: turnrotatingtileobjects
+# freerotatingtilepuzzle
+F: Libera a memória do puzzle giratório ao terminar.
+E: freerotatingtilepuzzle
+# closebraillemessage
+F: Fecha a janela de braille.
+E: closebraillemessage
+# fadescreenswapbuffers
+F: Igual ao fadescreen, mas sem mexer nas cores (paletas).
+E: fadescreenswapbuffers(FADE_TO_BLACK)
+# _dynmultichoice
+F: Comando interno do dynmultichoice.
+U: Use dynmultichoice
+# getbraillestringwidth
+F: Mede a largura de um texto em braille e guarda em VAR_0x8004.
+E: getbraillestringwidth(Texto_Braille)

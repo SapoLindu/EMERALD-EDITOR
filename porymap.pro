@@ -5,6 +5,7 @@
 #-------------------------------------------------
 
 QT       += core gui
+QT       += multimedia
 
 qtHaveModule(charts) {
     QT += charts
@@ -153,6 +154,16 @@ SOURCES += src/core/advancemapparser.cpp \
     src/editor.cpp \
     src/main.cpp \
     src/mainwindow.cpp \
+    src/ui/homescreen.cpp \
+    src/ui/trainerspage.cpp \
+    src/ui/pokemonpage.cpp \
+    src/ui/moveseditor.cpp \
+    src/ui/itemspage.cpp \
+    src/ui/owspritepage.cpp \
+    src/ui/scriptpage.cpp \
+    src/ui/spriteeditortab.cpp \
+    src/core/speciesdata.cpp \
+    src/core/trainerparty.cpp \
     src/project.cpp \
     src/settings.cpp \
     src/log.cpp \
@@ -273,6 +284,16 @@ HEADERS  += include/core/advancemapparser.h \
     include/config.h \
     include/editor.h \
     include/mainwindow.h \
+    include/ui/homescreen.h \
+    include/ui/trainerspage.h \
+    include/ui/pokemonpage.h \
+    include/ui/moveseditor.h \
+    include/ui/itemspage.h \
+    include/ui/owspritepage.h \
+    include/ui/scriptpage.h \
+    include/ui/spriteeditortab.h \
+    include/core/speciesdata.h \
+    include/core/trainerparty.h \
     include/project.h \
     include/scripting.h \
     include/scriptutility.h \

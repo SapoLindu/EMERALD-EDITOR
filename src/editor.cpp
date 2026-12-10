@@ -1,4 +1,6 @@
 #include "editor.h"
+#include <QApplication>
+#include <QTimer>
 #include "eventpixmapitem.h"
 #include "imageproviders.h"
 #include "log.h"
@@ -1792,6 +1794,21 @@ void Editor::displayMapEvents() {
 EventPixmapItem *Editor::addEventPixmapItem(Event *event) {
     auto item = new EventPixmapItem(event);
     connect(item, &EventPixmapItem::doubleClicked, this, &Editor::openEventMap);
+    // abrirScriptDoEvento: duplo clique em NPC, placa ou gatilho abre o script dele
+    connect(item, &EventPixmapItem::doubleClicked, this, [this](Event *event) {
+        if (!event || dynamic_cast<CloneObjectEvent *>(event)) return;
+        const QString label = event->getScripts().value(0).trimmed();
+        if (label.isEmpty() || label == "0x0" || label == "NULL") return;
+        // espera soltar o botao do mouse antes de trocar de tela
+        QTimer::singleShot(200, this, [label]() {
+            for (QWidget *w : QApplication::topLevelWidgets()) {
+                if (w->inherits("MainWindow")) {
+                    QMetaObject::invokeMethod(w, "showScriptPage", Q_ARG(QString, label));
+                    return;
+                }
+            }
+        });
+    });
     connect(item, &EventPixmapItem::dragged, this, &Editor::onEventDragged);
     connect(item, &EventPixmapItem::released, this, &Editor::onEventReleased);
     connect(item, &EventPixmapItem::selected, this, &Editor::selectMapEvent);

@@ -1,0 +1,438 @@
+# showmonpic
+F: Mostra uma janela com a imagem de um Pokémon.
+U: Espécie, x, y. Feche com hidemonpic
+E: showmonpic(SPECIES_PIKACHU, 10, 3)
+# hidemonpic
+F: Fecha a janela aberta por showmonpic.
+E: hidemonpic
+# showcontestpainting
+F: Mostra o quadro do vencedor de um concurso.
+U: Argumento: constante CONTEST_WINNER_*
+E: showcontestpainting(CONTEST_WINNER_HALL_1)
+# braillemessage
+F: Mostra um texto em braille numa caixa de mensagem.
+U: O texto precisa ser escrito no formato braille, começando com brailleformat
+E: braillemessage(Texto_Braille)
+# brailleformat
+F: Cabeçalho de formato do texto em braille (herança de Ruby/Sapphire).
+U: Os 6 números são ignorados no Emerald; vai no início do texto, não no script
+# braillemsgbox
+F: Mostra a mensagem em braille, espera A ou B e fecha.
+E: braillemsgbox(Texto_Braille)
+# getrandomspecies
+F: Sorteia uma espécie de Pokémon e guarda numa variável.
+U: Variável, opção do sorteio (RandomSpeciesGeneratorOptions); 2 argumentos opcionais de filtro
+E: getrandomspecies(VAR_0x8004, OPCAO)
+# getrandomitem
+F: Sorteia um item e guarda numa variável.
+U: Variável, opção do sorteio (RandomItemGeneratorOptions)
+E: getrandomitem(VAR_0x8004, OPCAO)
+# givemon
+F: Dá um Pokémon ao jogador.
+U: Obrigatórios: espécie e nível. Depois vêm, opcionais: item, bola, natureza, habilidade, gênero, EVs, IVs, golpes, shiny etc.
+U: VAR_RESULT: MON_GIVEN_TO_PARTY (time), MON_GIVEN_TO_PC ou MON_CANT_GIVE
+E: givemon(SPECIES_TREECKO, 5)
+E: givemon(SPECIES_EEVEE, 10, ITEM_ORAN_BERRY)
+# createmon
+F: Cria um Pokémon numa posição escolhida do time do jogador ou do oponente.
+U: Lado (0 jogador, 1 oponente), posição (0 a 5), espécie, nível e os mesmos opcionais do givemon
+E: createmon(1, 0, SPECIES_ZIGZAGOON, 10)
+# giveegg
+F: Dá um ovo da espécie ao jogador.
+U: VAR_RESULT diz se foi para o time, PC ou se não coube
+E: giveegg(SPECIES_TOGEPI)
+# setmonmove
+F: Troca um golpe de um Pokémon do time.
+U: Posição no time (0 a 5), espaço do golpe (0 a 3), golpe. Posição maior que o time = último Pokémon
+E: setmonmove(0, 0, MOVE_SURF)
+# checkfieldmove
+F: Confere se alguém do time sabe um golpe de campo (Cut, Surf etc.).
+U: Golpe FIELD_MOVE_*; 2º opcional TRUE confere também se está liberado
+U: VAR_RESULT = posição do primeiro que sabe (começa em 0), ou PARTY_SIZE se ninguém
+E: checkfieldmove(FIELD_MOVE_CUT)
+E: if (var(VAR_RESULT) != PARTY_SIZE) { ... }
+# setmonmetlocation
+F: Muda o local de captura registrado num Pokémon do time.
+U: Posição no time, local (MAPSEC_*)
+E: setmonmetlocation(0, MAPSEC_LITTLEROOT_TOWN)
+# stringvar
+F: Comando interno que converte STR_VAR_1/2/3 em número.
+U: Não precisa usar em scripts de mapa
+# bufferspeciesname
+F: Guarda o nome de uma espécie para usar num texto.
+U: Onde guardar (STR_VAR_1, 2 ou 3), espécie. No texto escreva {STR_VAR_1}
+E: bufferspeciesname(STR_VAR_1, SPECIES_PIKACHU)
+E: msgbox(Texto_ComNome)
+# bufferleadmonspeciesname
+F: Guarda o nome da espécie do primeiro Pokémon do time.
+E: bufferleadmonspeciesname(STR_VAR_1)
+# bufferpartymonnick
+F: Guarda o apelido de um Pokémon do time.
+U: STR_VAR, posição (0 a 5)
+E: bufferpartymonnick(STR_VAR_1, 0)
+# bufferitemname
+F: Guarda o nome de um item para usar no texto.
+E: bufferitemname(STR_VAR_1, ITEM_POTION)
+# bufferitemnameplural
+F: Guarda o nome do item no plural quando for o caso (berries e Poké Ball).
+U: STR_VAR, item, quantidade
+E: bufferitemnameplural(STR_VAR_1, ITEM_POKE_BALL, 5)
+# bufferdecorationname
+F: Guarda o nome de uma decoração.
+E: bufferdecorationname(STR_VAR_1, DECOR_SMALL_DESK)
+# buffermovename
+F: Guarda o nome de um golpe.
+E: buffermovename(STR_VAR_1, MOVE_SURF)
+# buffernumberstring
+F: Transforma um número (ou o valor de uma variável) em texto.
+E: buffernumberstring(STR_VAR_1, VAR_CONTADOR)
+# bufferstdstring
+F: Guarda um texto padrão do jogo.
+U: STR_VAR, índice STDSTRING_*
+E: bufferstdstring(STR_VAR_1, STDSTRING_COOL)
+# bufferstring
+F: Copia um texto seu para STR_VAR, para encaixar dentro de outro.
+E: bufferstring(STR_VAR_1, Texto_Nome)
+# bufferboxname
+F: Guarda o nome de uma box do PC.
+U: STR_VAR, número da box
+E: bufferboxname(STR_VAR_1, 0)
+# buffercontestname
+F: Guarda o nome de uma categoria de concurso.
+E: buffercontestname(STR_VAR_1, CONTEST_CATEGORY_COOL)
+# buffertrainerclassname
+F: Guarda a classe de um treinador (ex.: Youngster).
+E: buffertrainerclassname(STR_VAR_1, TRAINER_X)
+# buffertrainername
+F: Guarda o nome de um treinador.
+E: buffertrainername(STR_VAR_1, TRAINER_X)
+# pokemart
+F: Abre a loja com a lista de itens que você definir.
+U: A lista é um bloco mart no poryscript
+E: pokemart(Mapa_Mart)
+E: mart Mapa_Mart {
+E:     ITEM_POTION
+E:     ITEM_POKE_BALL
+E: }
+# pokemartlistend
+F: Marca o fim de uma lista de loja escrita em assembly.
+U: No bloco mart do poryscript é automático
+# pokemartdecoration
+F: Abre uma loja de decorações.
+U: A lista contém DECOR_*
+E: pokemartdecoration(Lista_Decor)
+# pokemartdecoration2
+F: Loja de decorações com falas do vendedor um pouco diferentes.
+E: pokemartdecoration2(Lista_Decor)
+# playslotmachine
+F: Abre o caça-níqueis do cassino.
+U: SLOT_MACHINE_* muda as chances
+E: playslotmachine(SLOT_MACHINE_UNLUCKIEST)
+# setberrytree
+F: Planta uma berry numa árvore, num estágio de crescimento.
+U: Árvore BERRY_TREE_*, berry, estágio BERRY_STAGE_*
+E: setberrytree(BERRY_TREE_ROUTE_102_ORAN, ITEM_TO_BERRY(ITEM_ORAN_BERRY), BERRY_STAGE_BERRIES)
+# choosecontestmon
+F: Abre o time para escolher um Pokémon para o concurso.
+E: choosecontestmon
+# startcontest
+F: Começa a rodada de apresentações do concurso.
+E: startcontest
+# showcontestresults
+F: Mostra a tela de resultados do concurso.
+E: showcontestresults
+# contestlinktransfer
+F: Inicia a comunicação de um concurso via cabo link.
+E: contestlinktransfer
+# addmoney
+F: Dá dinheiro ao jogador (para no máximo do jogo).
+E: addmoney(500)
+# removemoney
+F: Tira dinheiro. Se ele tiver menos, fica com 0.
+U: Confira antes com checkmoney
+E: removemoney(500)
+# checkmoney
+F: Confere se o jogador tem pelo menos esse valor.
+U: VAR_RESULT = TRUE ou FALSE
+E: checkmoney(500)
+E: if (var(VAR_RESULT) == TRUE) { ... }
+# showmoneybox
+F: Mostra a janela com o dinheiro do jogador.
+U: x, y
+E: showmoneybox(0, 0)
+# updatemoneybox
+F: Atualiza o valor na janela de dinheiro.
+E: updatemoneybox
+# hidemoneybox
+F: Fecha a janela de dinheiro.
+E: hidemoneybox
+# checkcoins
+F: Guarda numa variável quantas moedas de cassino o jogador tem.
+E: checkcoins(VAR_0x8004)
+# addcoins
+F: Dá moedas de cassino.
+U: VAR_RESULT = TRUE se ele já estava no máximo; FALSE se recebeu
+E: addcoins(50)
+# removecoins
+F: Tira moedas de cassino.
+U: VAR_RESULT = TRUE se faltavam moedas (nada é tirado); FALSE se tirou
+E: removecoins(50)
+# showcoinsbox
+F: Mostra a janela de moedas.
+U: x, y
+E: showcoinsbox(0, 0)
+# updatecoinsbox
+F: Atualiza a janela de moedas.
+U: x, y
+E: updatecoinsbox(0, 0)
+# hidecoinsbox
+F: Fecha a janela de moedas.
+E: hidecoinsbox
+# getpokenewsactive
+F: Confere se uma notícia da PokéNews está ativa.
+U: POKENEWS_*; resposta em VAR_RESULT
+E: getpokenewsactive(POKENEWS_SLATEPORT)
+# fadescreenspeed
+F: Escurece ou clareia a tela escolhendo a velocidade.
+U: FADE_TO_BLACK, FADE_FROM_BLACK, FADE_TO_WHITE, FADE_FROM_WHITE; depois a velocidade
+E: fadescreenspeed(FADE_TO_BLACK, 4)
+# setflashlevel
+F: Define o escuro de uma caverna.
+U: 0 = claro, 1 = círculo grande, 7 = círculo pequeno, 8 = preto total
+E: setflashlevel(1)
+# animateflash
+F: Anima o círculo de luz até o tamanho de um nível.
+U: Não grava o nível; use setflashlevel em seguida
+E: animateflash(1)
+E: setflashlevel(1)
+# messageautoscroll
+F: Mensagem que avança sozinha, sem apertar botão.
+E: messageautoscroll(Texto_Cena)
+# messageinstant
+F: Mostra o texto inteiro de uma vez, sem esperar botão.
+E: messageinstant(Texto_Aviso)
+E: waitbuttonpress
+# pokenavcall
+F: Faz o jogador receber uma ligação no PokéNav com o texto.
+E: pokenavcall(Texto_Ligacao)
+# signmsg
+F: Faz as próximas caixas usarem a moldura de placa.
+U: Volte ao normal com normalmsg
+E: signmsg
+# normalmsg
+F: Volta a moldura normal depois de signmsg.
+E: normalmsg
+# dofieldeffect
+F: Toca um efeito visual do mapa.
+U: FLDEFF_*; alguns precisam de setfieldeffectargument antes
+E: dofieldeffect(FLDEFF_SPARKLE)
+E: waitfieldeffect(FLDEFF_SPARKLE)
+# setfieldeffectargument
+F: Passa um valor (posição etc.) para o próximo efeito visual.
+U: Número do argumento (começa em 0), valor
+E: setfieldeffectargument(0, 10)
+# waitfieldeffect
+F: Espera o efeito visual terminar.
+E: waitfieldeffect(FLDEFF_SPARKLE)
+# dofieldeffectsparkle
+F: Faz um brilho numa posição do mapa.
+U: x, y, prioridade de desenho
+E: dofieldeffectsparkle(10, 5, 0)
+# setrespawn
+F: Define onde o jogador volta se perder todos os Pokémon.
+U: HEAL_LOCATION_*
+E: setrespawn(HEAL_LOCATION_PETALBURG_CITY)
+# checkplayergender
+F: Descobre se o jogador é menino ou menina.
+U: VAR_RESULT = MALE (0) ou FEMALE (1)
+E: checkplayergender
+E: if (var(VAR_RESULT) == FEMALE) { ... }
+# playmoncry
+F: Toca o grito de um Pokémon.
+U: Espécie, CRY_MODE_*
+E: playmoncry(SPECIES_PIKACHU, CRY_MODE_NORMAL)
+E: waitmoncry
+# waitmoncry
+F: Espera o grito terminar.
+E: waitmoncry
+# setmetatile
+F: Troca um bloco do mapa por outro.
+U: x, y, METATILE_*, TRUE (bloqueia passagem) ou FALSE
+U: Para a tela atualizar na hora, use special(DrawWholeMapView)
+E: setmetatile(10, 5, METATILE_X, FALSE)
+E: special(DrawWholeMapView)
+# setmetatileinrange
+F: Troca todos os blocos de um retângulo.
+U: x mínimo, y mínimo, x máximo, y máximo, METATILE_*; opcionais: colisão e elevação
+E: setmetatileinrange(5, 5, 8, 6, METATILE_X)
+# setweather
+F: Prepara um clima novo.
+U: WEATHER_*; só aparece depois de doweather
+E: setweather(WEATHER_RAIN)
+E: doweather
+# resetweather
+F: Prepara a volta ao clima padrão do mapa.
+E: resetweather
+E: doweather
+# doweather
+F: Aplica o clima preparado, com transição suave.
+E: doweather
+# setstepcallback
+F: Liga um comportamento que roda enquanto o jogador anda (gelo que racha etc.).
+U: STEP_CB_*; só um por vez
+E: setstepcallback(STEP_CB_ICE)
+# setmaplayoutindex
+F: Troca o layout (desenho) do mapa atual.
+U: LAYOUT_*; use no script ON_TRANSITION, antes de o mapa aparecer
+E: setmaplayoutindex(LAYOUT_X)
+# setobjectsubpriority
+F: Fixa quem é desenhado na frente (usado para esconder o jogador atrás do barco).
+U: Objeto, mapa, prioridade
+E: setobjectsubpriority(LOCALID_X, MAP_X, 0)
+# resetobjectsubpriority
+F: Desfaz a prioridade fixa de desenho.
+E: resetobjectsubpriority(LOCALID_X, MAP_X)
+# createvobject
+F: Cria um personagem só visual, sem interação (plateias, multidões).
+U: Gráfico OBJ_EVENT_GFX_*, número seu, x, y; opcionais: elevação e direção
+E: createvobject(OBJ_EVENT_GFX_BOY_1, 0, 10, 5)
+# turnvobject
+F: Vira um personagem criado por createvobject.
+E: turnvobject(0, DIR_WEST)
+# opendoor
+F: Abre a porta na posição x, y, com animação.
+E: opendoor(10, 5)
+E: waitdooranim
+# closedoor
+F: Fecha a porta, com animação.
+E: closedoor(10, 5)
+E: waitdooranim
+# waitdooranim
+F: Espera a animação da porta terminar.
+E: waitdooranim
+# setdooropen
+F: Deixa a porta aberta, sem animação.
+E: setdooropen(10, 5)
+# setdoorclosed
+F: Deixa a porta fechada, sem animação.
+E: setdoorclosed(10, 5)
+# addelevmenuitem
+F: Não faz nada. Não use.
+# showelevmenu
+F: Não faz nada. Não use.
+# setescapewarp
+F: Define para onde Escape Rope e Dig levam o jogador.
+U: MAP_ e número do warp, ou x, y
+E: setescapewarp(MAP_ROUTE106, 5, 7)
+# warpwhitefade
+F: Teleporta com a tela ficando branca.
+E: warpwhitefade(MAP_X, 5, 7)
+# incrementgamestat
+F: Soma 1 numa estatística do jogo.
+U: GAME_STAT_* (include/constants/game_stat.h)
+E: incrementgamestat(GAME_STAT_SAVED_GAME)
+# selectapproachingtrainer
+F: Comando interno: seleciona o treinador que está se aproximando.
+U: Não precisa usar em scripts de mapa
+# lockfortrainer
+F: Trava todos, menos o jogador e os treinadores que se aproximam.
+U: Usado internamente nas batalhas
+E: lockfortrainer
+# setwildbattle
+F: Prepara uma batalha selvagem (lendários, por exemplo).
+U: Espécie, nível; opcional item. Com 2ª espécie, nível e item, vira batalha em dupla
+E: setwildbattle(SPECIES_RAYQUAZA, 70)
+E: dowildbattle
+# dowildbattle
+F: Começa a batalha preparada por setwildbattle e espera terminar.
+E: dowildbattle
+# giveitem
+F: Dá um item com mensagem e fanfarra. É o jeito normal de um NPC entregar algo.
+U: Item e quantidade (padrão 1). Se não couber tudo, dá o que der
+E: giveitem(ITEM_POTION, 3)
+# finditem
+F: Item pego do chão; liga a flag do objeto para ele sumir.
+U: Use no script de uma bola de item
+E: finditem(ITEM_POTION)
+# putitemaway
+F: Mostra a mensagem de que o jogador guardou o item no bolso da bolsa.
+U: Não adiciona o item; use additem antes
+E: putitemaway(ITEM_POTION)
+# givedecoration
+F: Dá uma decoração com mensagem.
+E: givedecoration(DECOR_SMALL_DESK)
+# register_matchcall
+F: Registra um treinador no Match Call, com fanfarra e aviso.
+E: register_matchcall(TRAINER_X)
+# goto_if_eq
+F: Pula para outro script se os valores forem iguais.
+U: Variável, valor, destino
+E: goto_if_eq(VAR_X, 2, Mapa_EventScript_Y)
+# goto_if_ne
+F: Pula se os valores forem diferentes.
+E: goto_if_ne(VAR_X, 2, Mapa_EventScript_Y)
+# goto_if_lt
+F: Pula se o primeiro for menor que o segundo.
+E: goto_if_lt(VAR_X, 2, Mapa_EventScript_Y)
+# goto_if_gt
+F: Pula se o primeiro for maior que o segundo.
+E: goto_if_gt(VAR_X, 2, Mapa_EventScript_Y)
+# goto_if_le
+F: Pula se o primeiro for menor ou igual ao segundo.
+E: goto_if_le(VAR_X, 2, Mapa_EventScript_Y)
+# goto_if_ge
+F: Pula se o primeiro for maior ou igual ao segundo.
+E: goto_if_ge(VAR_X, 2, Mapa_EventScript_Y)
+# call_if_eq
+F: Chama outro script se forem iguais e depois volta.
+E: call_if_eq(VAR_X, 2, Mapa_EventScript_Y)
+# call_if_ne
+F: Chama se forem diferentes e depois volta.
+E: call_if_ne(VAR_X, 2, Mapa_EventScript_Y)
+# call_if_lt
+F: Chama se o primeiro for menor e depois volta.
+E: call_if_lt(VAR_X, 2, Mapa_EventScript_Y)
+# call_if_gt
+F: Chama se o primeiro for maior e depois volta.
+E: call_if_gt(VAR_X, 2, Mapa_EventScript_Y)
+# call_if_le
+F: Chama se for menor ou igual e depois volta.
+E: call_if_le(VAR_X, 2, Mapa_EventScript_Y)
+# call_if_ge
+F: Chama se for maior ou igual e depois volta.
+E: call_if_ge(VAR_X, 2, Mapa_EventScript_Y)
+# goto_if_defeated
+F: Pula se o treinador já foi vencido.
+E: goto_if_defeated(TRAINER_X, Mapa_EventScript_Y)
+# goto_if_not_defeated
+F: Pula se o treinador ainda não foi vencido.
+E: goto_if_not_defeated(TRAINER_X, Mapa_EventScript_Y)
+# call_if_defeated
+F: Chama o script se o treinador já foi vencido e depois volta.
+E: call_if_defeated(TRAINER_X, Mapa_EventScript_Y)
+# call_if_not_defeated
+F: Chama o script se o treinador não foi vencido e depois volta.
+E: call_if_not_defeated(TRAINER_X, Mapa_EventScript_Y)
+# dynmultichoice
+F: Menu de escolhas com opções que você escreve no próprio comando.
+U: x, y, ignorar B, linhas antes de rolar, opção inicial, callbacks (DYN_MULTICHOICE_CB_*), textos
+U: Resposta em VAR_RESULT (começa em 0)
+E: dynmultichoice(0, 0, FALSE, 6, 0, DYN_MULTICHOICE_CB_NONE, Texto_Um, Texto_Dois)
+# dynmultipush
+F: Adiciona uma opção à lista de um menu montado na hora.
+U: Texto, número que volta em VAR_RESULT
+E: dynmultipush(Texto_Um, 0)
+# dynmultistack
+F: Mostra o menu com as opções adicionadas por dynmultipush.
+U: x, y, ignorar B, linhas antes de rolar, ordenar, opção inicial, callbacks
+E: dynmultistack(0, 0, FALSE, 6, FALSE, 0, DYN_MULTICHOICE_CB_NONE)
+# textcolor
+F: Só funciona no FireRed/LeafGreen; no Emerald não faz nada.
+# loadhelp
+F: Só funciona no FireRed/LeafGreen; no Emerald não faz nada.
+# unloadhelp
+F: Só funciona no FireRed/LeafGreen; no Emerald não faz nada.
+# comparehiddenvar
+F: Só funciona no FireRed/LeafGreen; no Emerald não faz nada.
+# setworldmapflag
+F: Só funciona no FireRed/LeafGreen; no Emerald não faz nada.

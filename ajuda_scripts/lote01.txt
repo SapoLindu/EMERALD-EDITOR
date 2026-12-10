@@ -1,0 +1,287 @@
+# initclock
+F: Acerta o relógio do jogo para a hora e o minuto informados.
+U: 1º: hora (0 a 23). 2º: minuto (0 a 59)
+E: initclock(10, 30)
+# dotimebasedevents
+F: Atualiza a hora do jogo e roda o que depende do tempo (coisas diárias, berries).
+U: Use depois de mudar o relógio, para o efeito valer na hora
+E: dotimebasedevents
+# gettime
+F: Lê a hora atual do jogo.
+U: Depois dele: VAR_0x8000 = hora, VAR_0x8001 = minuto, VAR_0x8002 = segundo
+E: gettime
+E: if (var(VAR_0x8000) >= 18) { ... }
+# gettimeofday
+F: Descobre o período do dia e guarda em VAR_0x8000.
+U: Compare com as constantes TIME_* de include/constants/rtc.h
+E: gettimeofday
+E: if (var(VAR_0x8000) == TIME_NIGHT) { ... }
+# pausefakertc
+F: Para o relógio falso do jogo: o tempo deixa de passar.
+U: Só funciona com OW_USE_FAKE_RTC ligado e OW_FLAG_PAUSE_TIME definida
+E: pausefakertc
+# resumefakertc
+F: Faz o relógio falso voltar a andar.
+U: Só funciona com OW_USE_FAKE_RTC ligado e OW_FLAG_PAUSE_TIME definida
+E: resumefakertc
+# togglefakertc
+F: Alterna o relógio falso: se está parado, volta a andar; se está andando, para.
+U: Só funciona com OW_USE_FAKE_RTC ligado e OW_FLAG_PAUSE_TIME definida
+E: togglefakertc
+# addtime
+F: Avança o relógio do jogo em dias, horas e minutos.
+U: Só funciona com OW_USE_FAKE_RTC ligado. Os três valores são obrigatórios
+E: addtime(1, 2, 30)
+# adddays
+F: Avança o relógio do jogo em alguns dias, como se o tempo tivesse passado.
+U: Só funciona com OW_USE_FAKE_RTC ligado
+U: Útil para um NPC que "faz o tempo passar"
+E: adddays(1)
+# addhours
+F: Avança o relógio do jogo em algumas horas.
+U: Só funciona com OW_USE_FAKE_RTC ligado
+E: addhours(6)
+# addminutes
+F: Avança o relógio do jogo em alguns minutos.
+U: Só funciona com OW_USE_FAKE_RTC ligado
+E: addminutes(30)
+# fwdtime
+F: Avança o relógio até um horário. Se o horário já passou hoje, vai para o dia seguinte.
+U: 1º: hora. 2º: minuto. Precisa de OW_USE_FAKE_RTC
+E: fwdtime(8, 0)
+# fwdweekday
+F: Avança o relógio até um dia da semana.
+U: 0 = domingo, 1 = segunda ... 6 = sábado. Precisa de OW_USE_FAKE_RTC
+E: fwdweekday(6)
+# waitstate
+F: Pausa o script até o código do jogo mandar continuar.
+U: Usado depois de specials que abrem telas; o special já cria uma pausa sozinho, então quase nunca precisa
+E: waitstate
+# waitse
+F: Espera o efeito sonoro tocado por playse terminar.
+E: playse(SE_PIN)
+E: waitse
+# playfanfare
+F: Toca uma musiquinha curta, como a de item recebido.
+U: Os nomes começam com MUS_. Se não for uma fanfarra, toca a primeira da lista
+E: playfanfare(MUS_OBTAIN_ITEM)
+E: waitfanfare
+# waitfanfare
+F: Espera a fanfarra terminar antes de continuar.
+E: waitfanfare
+# playbgm
+F: Troca a música de fundo na hora.
+U: 2º argumento: TRUE guarda a música para voltar a tocar depois; FALSE não guarda
+E: playbgm(MUS_ENCOUNTER_MAY, FALSE)
+# savebgm
+F: Guarda uma música para ser tocada depois, por exemplo ao sair de um warp.
+E: savebgm(MUS_ENCOUNTER_MAY)
+# fadedefaultbgm
+F: Volta suavemente para a música normal do mapa.
+E: fadedefaultbgm
+# fadenewbgm
+F: Troca suavemente a música atual por outra.
+E: fadenewbgm(MUS_ENCOUNTER_MAY)
+# fadeoutbgm
+F: Abaixa a música aos poucos até parar.
+U: O argumento é a velocidade do efeito
+E: fadeoutbgm(4)
+# fadeinbgm
+F: Traz a música anterior de volta aos poucos.
+U: O argumento é a velocidade do efeito
+E: fadeinbgm(4)
+# warpsilent
+F: Teleporta o jogador para outro mapa sem tocar som.
+U: Destino: MAP_ e o número do warp, ou MAP_ e as posições x, y
+E: warpsilent(MAP_OLDALE_TOWN, 5, 7)
+# warpdoor
+F: Leva o jogador a outro mapa com animação de porta abrindo.
+U: Destino: MAP_ e o número do warp, ou x, y
+E: warpdoor(MAP_OLDALE_TOWN, 0)
+# warphole
+F: Faz o jogador cair num buraco e aparecer em outro mapa, na mesma posição x, y.
+E: warphole(MAP_OLDALE_TOWN)
+# warpteleport
+F: Leva o jogador a outro mapa com efeito de teleporte.
+U: Destino: MAP_ e o número do warp, ou x, y
+E: warpteleport(MAP_OLDALE_TOWN, 5, 7)
+# setwarp
+F: Só anota um destino para ser usado depois; não teleporta agora.
+U: Usado antes de specials ou eventos que fazem o warp
+E: setwarp(MAP_OLDALE_TOWN, 0)
+# setdynamicwarp
+F: Define para onde levam os warps cujo destino é MAP_DYNAMIC.
+U: Útil para um mesmo interior usado por várias cidades
+E: setdynamicwarp(MAP_OLDALE_TOWN, 5, 7)
+# setdivewarp
+F: Define onde o jogador vai parar ao mergulhar ou emergir.
+U: Só vale se o mapa não tiver conexão de mergulho
+E: setdivewarp(MAP_ROUTE124, 5, 7)
+# setholewarp
+F: Define em qual mapa o jogador cai ao pisar num buraco.
+U: Só o mapa importa; a posição é a do próprio buraco
+E: setholewarp(MAP_OLDALE_TOWN)
+# getplayerxy
+F: Guarda a posição atual do jogador em duas variáveis.
+U: 1ª variável recebe x, 2ª recebe y (começam em 0)
+E: getplayerxy(VAR_0x8004, VAR_0x8005)
+# getpartysize
+F: Conta quantos Pokémon estão no time e guarda em VAR_RESULT.
+E: getpartysize
+E: if (var(VAR_RESULT) == 6) { ... }
+# removeitem
+F: Tira itens da bolsa do jogador.
+U: 2º argumento: quantidade (padrão 1)
+U: VAR_RESULT = TRUE se tirou; FALSE se não havia o bastante (nada é tirado)
+E: removeitem(ITEM_POTION, 1)
+# checkitemspace
+F: Confere se cabe o item na bolsa antes de dar.
+U: VAR_RESULT = TRUE se cabe
+E: checkitemspace(ITEM_POTION, 5)
+E: if (var(VAR_RESULT) == FALSE) { ... }
+# checkitemtype
+F: Descobre em qual bolso da bolsa o item fica e guarda em VAR_RESULT (POCKET_*).
+E: checkitemtype(ITEM_POTION)
+# addpcitem
+F: Coloca itens direto no PC do jogador.
+E: addpcitem(ITEM_POTION, 1)
+# checkpcitem
+F: Confere se há o item no PC do jogador. A resposta vai para VAR_RESULT.
+E: checkpcitem(ITEM_POTION, 1)
+# adddecoration
+F: Dá uma decoração de base secreta ou quarto; ela vai para o PC.
+U: Nomes começam com DECOR_
+E: adddecoration(DECOR_SMALL_DESK)
+# removedecoration
+F: Tira uma decoração do PC.
+E: removedecoration(DECOR_SMALL_DESK)
+# checkdecor
+F: Confere se o jogador tem a decoração no PC. Resposta em VAR_RESULT.
+E: checkdecor(DECOR_SMALL_DESK)
+# checkdecorspace
+F: Confere se há espaço no PC para a decoração. VAR_RESULT = TRUE se há.
+E: checkdecorspace(DECOR_SMALL_DESK)
+# waitmovementall
+F: Espera todos os movimentos em andamento terminarem.
+U: Use quando mandar vários personagens andarem juntos
+E: waitmovementall
+# removeobject
+F: Faz um NPC ou objeto sumir do mapa.
+U: Se o objeto tiver flag no editor, ela é ligada e ele não volta
+E: removeobject(LOCALID_MAE)
+# addobject
+F: Faz um objeto do mapa aparecer.
+U: Não mexe na flag; para ele continuar aparecendo, use clearflag na flag dele
+E: addobject(LOCALID_MAE)
+# setobjectxy
+F: Move um objeto na hora para outra posição do mapa atual.
+U: Não anda: ele simplesmente aparece lá
+E: setobjectxy(LOCALID_MAE, 10, 5)
+# showobjectat
+F: Deixa visível um objeto que estava invisível.
+U: Precisa do objeto e do mapa
+E: showobjectat(LOCALID_MAE, MAP_OLDALE_TOWN)
+# hideobjectat
+F: Deixa um objeto invisível, sem removê-lo do mapa.
+U: Precisa do objeto e do mapa
+E: hideobjectat(LOCALID_MAE, MAP_OLDALE_TOWN)
+# showplayer
+F: Faz o jogador voltar a aparecer.
+E: showplayer
+# hideplayer
+F: Deixa o jogador invisível, por exemplo numa cena.
+E: hideplayer
+# turnobject
+F: Vira um personagem para uma direção.
+U: DIR_NORTH, DIR_SOUTH, DIR_WEST ou DIR_EAST
+E: turnobject(LOCALID_MAE, DIR_WEST)
+# setobjectxyperm
+F: Muda a posição inicial de um objeto, para ele continuar lá mesmo saindo da tela.
+U: Costuma ser usado quando o mapa carrega
+E: setobjectxyperm(LOCALID_MAE, 10, 5)
+# copyobjectxytoperm
+F: Fixa o objeto onde ele está agora, para não voltar à posição antiga quando sair da tela.
+U: Use depois de um applymovement
+E: copyobjectxytoperm(LOCALID_MAE)
+# setobjectmovementtype
+F: Muda o comportamento de um objeto: parado olhando para um lado, andando etc.
+U: Nomes começam com MOVEMENT_TYPE_
+E: setobjectmovementtype(LOCALID_MAE, MOVEMENT_TYPE_FACE_DOWN)
+# trainerbattle
+F: Comando base de todas as batalhas de treinador, com mais de 20 argumentos.
+U: Não use direto; use trainerbattle_single, _double, _no_intro etc.
+E: trainerbattle_single(TRAINER_X, Texto_Antes, Texto_Perdeu)
+# trainerbattle_double
+F: Batalha de treinador em dupla (2 contra 2).
+U: Treinador, texto antes, texto ao perder, texto se o jogador só tiver 1 Pokémon
+U: Opcional: script depois da vitória
+E: trainerbattle_double(TRAINER_X, Texto_Antes, Texto_Perdeu, Texto_PoucosPokemon)
+# trainerbattle_rematch
+F: Revanche contra um treinador.
+U: Treinador, texto antes, texto ao perder
+E: trainerbattle_rematch(TRAINER_X, Texto_Antes, Texto_Perdeu)
+# trainerbattle_rematch_double
+F: Revanche em dupla.
+U: Treinador, texto antes, texto ao perder, texto se faltar Pokémon
+E: trainerbattle_rematch_double(TRAINER_X, Texto_Antes, Texto_Perdeu, Texto_PoucosPokemon)
+# trainerbattle_no_intro
+F: Começa a batalha direto, sem fala antes.
+U: Mostre a fala com msgbox antes, se quiser
+E: trainerbattle_no_intro(TRAINER_X, Texto_Perdeu)
+# trainerbattle_two_trainers
+F: O jogador enfrenta dois treinadores ao mesmo tempo.
+U: Treinador A, texto dele ao perder, treinador B, texto dele ao perder
+E: trainerbattle_two_trainers(TRAINER_A, Texto_A, TRAINER_B, Texto_B)
+# trainerbattle_earlyrival
+F: Batalha do começo do jogo contra o rival, em que o script continua mesmo se o jogador perder.
+U: Treinador, flags (diferente de 0 cura o time depois), texto se o rival perder, texto se o rival vencer
+E: trainerbattle_earlyrival(TRAINER_X, 1, Texto_RivalPerdeu, Texto_RivalVenceu)
+# trainerbattle_lavaridge
+F: Batalha do ginásio de Lavaridge, com os treinadores que saem da areia.
+U: Objeto, treinador, texto antes, texto ao perder, script depois
+E: trainerbattle_lavaridge(LOCALID_X, TRAINER_X, Texto_Antes, Texto_Perdeu, Script_Depois)
+# dotrainerbattle
+F: Comando interno que inicia a batalha já preparada por trainerbattle.
+U: Não precisa usar em scripts de mapa
+# gotopostbattlescript
+F: Comando interno: continua o script depois do trainerbattle.
+U: Não precisa usar em scripts de mapa
+# gotobeatenscript
+F: Comando interno: vai ao script de vitória informado no trainerbattle.
+U: Não precisa usar em scripts de mapa
+# checktrainerflag
+F: Confere se um treinador já foi vencido.
+U: No poryscript, o jeito mais simples é defeated(...) num if
+E: if (defeated(TRAINER_X)) { ... }
+# settrainerflag
+F: Marca um treinador como vencido; ele não desafia mais.
+E: settrainerflag(TRAINER_X)
+# cleartrainerflag
+F: Marca um treinador como não vencido; dá para batalhar de novo.
+E: cleartrainerflag(TRAINER_X)
+# message
+F: Abre a caixa com um texto, sem travar nem esperar botão.
+U: Para uso normal, prefira msgbox
+E: message(Texto_Oi)
+E: waitmessage
+E: waitbuttonpress
+E: closemessage
+# waitbuttonpress
+F: Espera o jogador apertar A ou B.
+E: waitbuttonpress
+# multichoicedefault
+F: Menu de escolhas com o cursor começando numa opção definida.
+U: x, y, lista (MULTI_*), opção inicial (começa em 0), ignorar B
+U: Resposta em VAR_RESULT
+E: multichoicedefault(0, 0, MULTI_X, 1, FALSE)
+# multichoicegrid
+F: Menu de escolhas em colunas.
+U: x, y, lista (MULTI_*), itens por linha, ignorar B
+U: Resposta em VAR_RESULT
+E: multichoicegrid(0, 0, MULTI_X, 3, FALSE)
+# drawbox
+F: Não faz nada no Emerald. Não use.
+# erasebox
+F: Não faz nada no Emerald. Não use.
+# drawboxtext
+F: Não faz nada no Emerald. Não use.

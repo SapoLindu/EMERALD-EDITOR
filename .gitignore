@@ -17,3 +17,10 @@ moc_*.h
 moc_*.cpp
 qrc_*.cpp
 .qtc_clangd
+node_modules/
+dist/
+build/
+.env
+*.log
+__pycache__/
+venv/

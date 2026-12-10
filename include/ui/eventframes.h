@@ -60,6 +60,7 @@ protected:
 
     void populateDropdown(NoScrollComboBox * combo, const QStringList &items);
     void populateScriptDropdown(NoScrollComboBox * combo, Project * project);
+    void addEditScriptButton(NoScrollComboBox *combo);
     void populateMapNameDropdown(NoScrollComboBox * combo, Project * project);
     void populateIdNameDropdown(NoScrollComboBox * combo, Project * project, const QString &mapName, Event::Group group);
 
@@ -84,6 +85,7 @@ public:
 public:
     QLineEdit *line_edit_local_id;
     NoScrollComboBox *combo_sprite;
+    NoScrollComboBox *combo_species;
     NoScrollComboBox *combo_movement;
     NoScrollSpinBox *spinner_radius_x;
     NoScrollSpinBox *spinner_radius_y;
