@@ -2290,6 +2290,15 @@ QList<SpeciesInfo> loadAll(const QString &projectDir, QStringList *warnings) {
             if (startRe.match(line).hasMatch()) {
                 if (in) warn(QString::fromUtf8("%1: bloco de %2 sem fechamento reconhecido; ignorado.").arg(rel, e.id));
                 const QRegularExpressionMatch m = startRe.match(line);
+                // Espécies definidas por macro numa linha só (ex.: [SPECIES_UNOWN_B] = UNOWN_MISC_INFO(...),
+                // Arceus, Silvally, Alcremie, Vivillon...) não têm bloco { ... } para editar: pula em silêncio.
+                {
+                    const QString rest = line.mid(m.capturedEnd(0)).trimmed();
+                    if (!rest.isEmpty() && !rest.startsWith(QLatin1Char('{'))) {
+                        in = false;
+                        continue;
+                    }
+                }
                 in = true;
                 e = SpeciesInfo();
                 e.id = m.captured(1);
