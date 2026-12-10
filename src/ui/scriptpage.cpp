@@ -45,6 +45,7 @@
 #include <QStyledItemDelegate>
 #include <QPainter>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QApplication>
@@ -573,11 +574,45 @@ public:
     }
 };
 
-static bool rodarFlagvar(const QStringList &args, QString &saida) {
+// ---- localizar python e os scripts auxiliares (flagvar.py / inc2pory.py) em qualquer sistema
+static QString acharPython() {
+#ifdef Q_OS_WIN
+    const char *nomes[] = {"python", "py", "python3"};
+#else
+    const char *nomes[] = {"python3", "python", "py"};
+#endif
+    for (const char *n : nomes) {
+        const QString c = QStandardPaths::findExecutable(QString::fromLatin1(n));
+        if (!c.isEmpty()) return c;
+    }
+    return QString();
+}
+
+static QString acharScriptAuxiliar(const QString &nome) {
+    const QString app = QCoreApplication::applicationDirPath();
+    const QStringList dirs = {app, app + "/..", app + "/../.."};
+    for (const QString &d : dirs) {
+        const QString c = QDir::cleanPath(d + "/" + nome);
+        if (QFile::exists(c)) return c;
+    }
+    return QDir::cleanPath(app + "/" + nome);
+}
+
+static bool rodarScriptPython(const QString &script, const QStringList &args, int timeoutMs, QString &saida) {
+    const QString py = acharPython();
+    if (py.isEmpty()) {
+        saida = "Python nao encontrado (instale python3 e deixe no PATH)";
+        return false;
+    }
+    const QString sc = acharScriptAuxiliar(script);
+    if (!QFile::exists(sc)) {
+        saida = "script auxiliar nao encontrado: " + script + " (deve ficar ao lado do executavel)";
+        return false;
+    }
     QProcess p;
     p.setProcessChannelMode(QProcess::MergedChannels);
-    p.start("python3", QStringList() << QCoreApplication::applicationDirPath() + "/flagvar.py" << args);
-    if (!p.waitForFinished(180000)) {
+    p.start(py, QStringList() << sc << args);
+    if (!p.waitForFinished(timeoutMs)) {
         p.kill();
         p.waitForFinished(500);
         saida = "tempo esgotado";
@@ -585,6 +620,10 @@ static bool rodarFlagvar(const QStringList &args, QString &saida) {
     }
     saida = QString::fromUtf8(p.readAll()).trimmed();
     return p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+}
+
+static bool rodarFlagvar(const QStringList &args, QString &saida) {
+    return rodarScriptPython("flagvar.py", args, 180000, saida);
 }
 
 static bool criarEditorDialog(QWidget *parent, const QString &root, bool flag) {
@@ -1854,17 +1893,7 @@ QString ScriptPage::buildText() const {
 }
 
 static bool rodarInc2pory(const QStringList &args, QString &saida) {
-    QProcess p;
-    p.setProcessChannelMode(QProcess::MergedChannels);
-    p.start("python3", QStringList() << QCoreApplication::applicationDirPath() + "/inc2pory.py" << args);
-    if (!p.waitForFinished(30000)) {
-        p.kill();
-        p.waitForFinished(500);
-        saida = "tempo esgotado";
-        return false;
-    }
-    saida = QString::fromUtf8(p.readAll()).trimmed();
-    return p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+    return rodarScriptPython("inc2pory.py", args, 30000, saida);
 }
 
 // ---- Create Script: indice de labels definidos, validacao e criacao do bloco
@@ -1998,8 +2027,8 @@ QString criarScriptNpc(QWidget *parent, const QString &scriptsPath, const QStrin
     QString bk;
     if (existia) {
         int n = 1;
-        while (QFile::exists(QString("/tmp/criarscript_backup%1_%2_scripts.pory").arg(n).arg(mapName))) n++;
-        bk = QString("/tmp/criarscript_backup%1_%2_scripts.pory").arg(n).arg(mapName);
+        while (QFile::exists(QString(QDir::tempPath() + "/criarscript_backup%1_%2_scripts.pory").arg(n).arg(mapName))) n++;
+        bk = QString(QDir::tempPath() + "/criarscript_backup%1_%2_scripts.pory").arg(n).arg(mapName);
         QFile::copy(pory, bk);
     }
     QFile out(pory);
@@ -2221,13 +2250,13 @@ bool ScriptPage::save() {
         return true;
     }
 
-    // 4) backup numerado em /tmp e gravacao
+    // 4) backup numerado na pasta temporaria do sistema e gravacao
     QStringList backups;
     for (auto itn = newTexts.constBegin(); itn != newTexts.constEnd(); ++itn) {
         const QString base = QFileInfo(itn.key()).dir().dirName() + "_" + QFileInfo(itn.key()).fileName();
         int n = 1;
-        while (QFile::exists(QString("/tmp/scriptpage_backup%1_%2").arg(n).arg(base))) n++;
-        const QString bk = QString("/tmp/scriptpage_backup%1_%2").arg(n).arg(base);
+        while (QFile::exists(QString(QDir::tempPath() + "/scriptpage_backup%1_%2").arg(n).arg(base))) n++;
+        const QString bk = QString(QDir::tempPath() + "/scriptpage_backup%1_%2").arg(n).arg(base);
         QFile::copy(itn.key(), bk);
         backups << bk;
         QFile out(itn.key());

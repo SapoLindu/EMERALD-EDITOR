@@ -355,3 +355,12 @@ INCLUDEPATH += include/lib
 INCLUDEPATH += forms
 
 include(src/vendor/QtGifImage/gifimage/qtgifimage.pri)
+
+# Scripts auxiliares (Python) usados pela pagina de Scripts. Ficam ao lado do executavel;
+# em build fora da pasta do codigo (shadow build) eles sao copiados para la apos o link.
+HELPER_SCRIPTS = flagvar.py inc2pory.py
+!equals(PWD, $$OUT_PWD) {
+    for(helper, HELPER_SCRIPTS) {
+        QMAKE_POST_LINK += $$QMAKE_COPY $$shell_quote($$shell_path($$PWD/$$helper)) $$shell_quote($$shell_path($$OUT_PWD/$$helper)) $$escape_expand(\\n\\t)
+    }
+}

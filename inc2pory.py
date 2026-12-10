@@ -225,9 +225,10 @@ def main(a):
         texto, res, r, t = converter(inc)
         nome = os.path.basename(os.path.dirname(inc))
         n = 1
-        while os.path.exists('/tmp/inc2pory_backup%d_%s_scripts.inc' % (n, nome)):
+        tmp = tempfile.gettempdir()
+        while os.path.exists(os.path.join(tmp, 'inc2pory_backup%d_%s_scripts.inc' % (n, nome))):
             n += 1
-        bk = '/tmp/inc2pory_backup%d_%s_scripts.inc' % (n, nome)
+        bk = os.path.join(tmp, 'inc2pory_backup%d_%s_scripts.inc' % (n, nome))
         shutil.copy(inc, bk)
         gravar(pory, texto)
         gravar(inc, res)

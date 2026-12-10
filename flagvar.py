@@ -27,9 +27,10 @@ def caminho(root, c):
 
 def backup(p):
     n = 1
-    while os.path.exists('/tmp/flagvar_backup%d_%s' % (n, os.path.basename(p))):
+    tmp = tempfile.gettempdir()
+    while os.path.exists(os.path.join(tmp, 'flagvar_backup%d_%s' % (n, os.path.basename(p)))):
         n += 1
-    b = '/tmp/flagvar_backup%d_%s' % (n, os.path.basename(p))
+    b = os.path.join(tmp, 'flagvar_backup%d_%s' % (n, os.path.basename(p)))
     shutil.copy(p, b)
     return b
 

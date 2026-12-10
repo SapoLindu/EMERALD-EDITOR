@@ -1262,8 +1262,8 @@ bool MovesPage::save() {
     }
     if (crlf) text.replace("\n", "\r\n");
     int n = 1;
-    while (QFile::exists(QString("/tmp/movespage_backup%1_moves_info.h").arg(n))) n++;
-    const QString bk = QString("/tmp/movespage_backup%1_moves_info.h").arg(n);
+    while (QFile::exists(QString(QDir::tempPath() + "/movespage_backup%1_moves_info.h").arg(n))) n++;
+    const QString bk = QString(QDir::tempPath() + "/movespage_backup%1_moves_info.h").arg(n);
     QFile::copy(path, bk);
     QFile out(path);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
