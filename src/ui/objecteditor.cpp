@@ -8,6 +8,10 @@
 #include "config.h"
 #include "layerslice.h"
 #include "objectpaint.h"
+#include "objectcompiler.h"
+#include <QDialog>
+#include <QPlainTextEdit>
+#include <QFontDatabase>
 
 #include <QPainter>
 #include <QPaintEvent>
@@ -406,6 +410,41 @@ void ObjectEditor::buildUi() {
             m_editor->updateMapLayerVisibility();
             statusBar()->showMessage(tr("Pintura de objetos removida do mapa (o mapa em si nao foi alterado)."), 6000);
         }
+    });
+    auto *btnSim = new QPushButton(tr("Simular compilacao do tileset (so relatorio)"), mapBox);
+    mv->addWidget(btnSim);
+    connect(btnSim, &QPushButton::clicked, this, [this] {
+        const CompileReport rep = ObjectCompiler::simulate(m_editor ? m_editor->layout : nullptr);
+        QDialog dlg(this);
+        dlg.setWindowTitle(tr("Simulacao do compilador de tileset"));
+        auto *lay = new QVBoxLayout(&dlg);
+        auto *txt = new QPlainTextEdit(&dlg);
+        txt->setReadOnly(true);
+        txt->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+        txt->setPlainText(rep.text());
+        lay->addWidget(txt);
+        dlg.resize(640, 460);
+        dlg.exec();
+    });
+    auto *btnApply = new QPushButton(tr("Gravar compilacao no tileset e no mapa (com backup)"), mapBox);
+    mv->addWidget(btnApply);
+    connect(btnApply, &QPushButton::clicked, this, [this] {
+        if (!m_editor || !m_editor->layout || !m_editor->project) return;
+        const CompileReport rep = ObjectCompiler::simulate(m_editor->layout);
+        QMessageBox box(this);
+        box.setIcon(rep.fits() ? QMessageBox::Warning : QMessageBox::Critical);
+        box.setWindowTitle(tr("Gravar compilacao"));
+        box.setText(rep.fits()
+            ? tr("Isto vai ALTERAR arquivos do tileset e o map.bin do projeto (backup automatico em .emerald_backups). Teste primeiro numa COPIA do projeto. Continuar?")
+            : tr("Nao da para gravar: veja os erros abaixo."));
+        box.setDetailedText(rep.text());
+        if (rep.fits()) box.setStandardButtons(QMessageBox::Yes | QMessageBox::Cancel);
+        else box.setStandardButtons(QMessageBox::Close);
+        if (box.exec() != QMessageBox::Yes) return;
+        QString msg;
+        const bool ok = ObjectCompiler::apply(m_editor->layout, m_editor->project, &msg);
+        m_editor->updateMapLayerVisibility();
+        QMessageBox::information(this, ok ? tr("Gravado") : tr("Nao gravado"), msg);
     });
     connect(m_mapOff, &QRadioButton::toggled, this, [this](bool) { applyMapTool(); });
     connect(m_mapPaint, &QRadioButton::toggled, this, [this](bool) { applyMapTool(); });

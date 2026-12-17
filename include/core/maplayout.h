@@ -98,6 +98,7 @@ public:
     void setSliceOverride(int x, int y, int layer, const LayerSlice &slice);
     void clearSliceOverrides();
     bool hasSliceOverrides() const { return !m_sliceOverrides.isEmpty(); }
+    const QHash<int, SliceOverride> &sliceOverrides() const { return m_sliceOverrides; }
 
     void setMetatileLayerOpacity(const QList<float> &layerOpacity) { m_metatileLayerOpacity = layerOpacity; }
     const QList<float> &metatileLayerOpacity() const {

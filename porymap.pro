@@ -133,6 +133,7 @@ SOURCES += src/core/advancemapparser.cpp \
     src/core/layerslice.cpp \
     src/ui/objecteditor.cpp \
     src/core/objectlibrary.cpp \
+    src/core/objectcompiler.cpp \
     src/ui/tileseteditor.cpp \
     src/ui/tileseteditormetatileselector.cpp \
     src/ui/tileseteditortileselector.cpp \
@@ -267,6 +268,7 @@ HEADERS  += include/core/advancemapparser.h \
     include/ui/objecteditor.h \
     include/core/objectlibrary.h \
     include/core/objectpaint.h \
+    include/core/objectcompiler.h \
     include/ui/tileseteditor.h \
     include/ui/tileseteditormetatileselector.h \
     include/ui/tileseteditortileselector.h \
