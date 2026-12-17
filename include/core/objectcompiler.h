@@ -29,6 +29,11 @@ struct CompileReport {
     int firstNewPrimaryId = -1;
     int firstNewSecondaryId = -1;
 
+    // Etapa 9: modo de alocacao
+    QString allocMode;
+    int freeSlotsPrimary = 0, freeSlotsSecondary = 0;
+    int holesUsedPrimary = 0, holesUsedSecondary = 0;
+
     // Etapa 8: propriedades vindas das fatias (regra: camada mais baixa vence)
     bool libraryFound = false;
     int paintedWithProps = 0;      // triplas pintadas em que alguma propriedade veio de fatia
@@ -44,7 +49,8 @@ struct CompileReport {
 
 class ObjectCompiler {
 public:
-    static CompileReport simulate(const Layout *layout);
+    // project e opcional; sem ele os modos "espacos livres"/"limpo" caem para "so no fim".
+    static CompileReport simulate(const Layout *layout, Project *project = nullptr);
     // Etapa 7: GRAVA. Backup em <projeto>/.emerald_backups/, escrita atomica, rollback se falhar.
     // So acrescenta metatiles no fim dos tilesets; nunca reordena nem apaga ids existentes.
     static bool apply(Layout *layout, Project *project, QString *message);

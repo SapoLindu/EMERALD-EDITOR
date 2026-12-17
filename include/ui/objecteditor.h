@@ -10,6 +10,8 @@
 #include <QList>
 #include <QRect>
 #include <functional>
+#include <QSet>
+#include <QString>
 #include "objectlibrary.h"
 
 class Editor;
@@ -99,6 +101,7 @@ class ObjectEditor : public QMainWindow {
 public:
     explicit ObjectEditor(Editor *editor, QWidget *parent = nullptr);
     void refresh();          // chamada ao abrir / botao Atualizar
+    void openPrepareDialog(bool activation); // Etapa 9: modo de alocacao, limpeza e limites
     void onLayoutChanged();  // chamada quando o mapa/tileset muda
 protected:
     void showEvent(QShowEvent *) override;
@@ -142,6 +145,7 @@ private:
     QString m_savePath;
     bool m_loaded = false;
     bool m_dirty = false;
+    QSet<QString> m_promptedPairs; // Etapa 9: pares ja perguntados nesta sessao
     QList<ObjectLibrary> m_undo;
     QList<ObjectLibrary> m_redo;
     QHash<quint64, QImage> m_cache;

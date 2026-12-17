@@ -9,6 +9,11 @@
 #include "layerslice.h"
 #include "objectpaint.h"
 #include "objectcompiler.h"
+#include "objectprepare.h"
+#include <QProgressDialog>
+#include <QInputDialog>
+#include <QApplication>
+#include <QButtonGroup>
 #include <QDialog>
 #include <QPlainTextEdit>
 #include <QFontDatabase>
@@ -22,6 +27,8 @@
 #include <QLabel>
 #include <QSpinBox>
 #include <QPushButton>
+#include <QDialogButtonBox>
+#include <QLineEdit>
 #include <QRadioButton>
 #include <QCheckBox>
 #include <QScrollArea>
@@ -266,6 +273,10 @@ void ObjectEditor::buildUi() {
     btnImport->setToolTip(tr("Acrescenta as fatias que existem no tileset e ainda nao estao nas areas."));
     auto *btnRefresh = new QPushButton(tr("Atualizar imagens"), central);
     auto *btnSave = new QPushButton(tr("Salvar (Ctrl+S)"), central);
+    auto *btnPrepare = new QPushButton(tr("Preparar tileset / limites..."), central);
+    btnPrepare->setToolTip(tr("Modo de alocacao (so no fim / espacos livres / limpar), varredura dos mapas e limite de 512 tiles."));
+    connect(btnPrepare, &QPushButton::clicked, this, [this] { openPrepareDialog(false); });
+    top->addWidget(btnPrepare);
     top->addWidget(btnImport);
     top->addWidget(btnRefresh);
     top->addWidget(btnSave);
@@ -414,7 +425,7 @@ void ObjectEditor::buildUi() {
     auto *btnSim = new QPushButton(tr("Simular compilacao do tileset (so relatorio)"), mapBox);
     mv->addWidget(btnSim);
     connect(btnSim, &QPushButton::clicked, this, [this] {
-        const CompileReport rep = ObjectCompiler::simulate(m_editor ? m_editor->layout : nullptr);
+        const CompileReport rep = ObjectCompiler::simulate(m_editor ? m_editor->layout : nullptr, m_editor ? m_editor->project : nullptr);
         QDialog dlg(this);
         dlg.setWindowTitle(tr("Simulacao do compilador de tileset"));
         auto *lay = new QVBoxLayout(&dlg);
@@ -430,7 +441,7 @@ void ObjectEditor::buildUi() {
     mv->addWidget(btnApply);
     connect(btnApply, &QPushButton::clicked, this, [this] {
         if (!m_editor || !m_editor->layout || !m_editor->project) return;
-        const CompileReport rep = ObjectCompiler::simulate(m_editor->layout);
+        const CompileReport rep = ObjectCompiler::simulate(m_editor->layout, m_editor->project);
         QMessageBox box(this);
         box.setIcon(rep.fits() ? QMessageBox::Warning : QMessageBox::Critical);
         box.setWindowTitle(tr("Gravar compilacao"));
@@ -534,6 +545,112 @@ void ObjectEditor::refresh() {
     rebuildPicker();
     updateBrush();
     updateAllGrids();
+    // Etapa 9: aviso de ativacao (uma vez por sessao e por par de tilesets, enquanto nao houver modo definido).
+    const QString key = p + "|" + s;
+    if (!m_promptedPairs.contains(key) && m_editor && m_editor->layout && !ObjectPrepare::hasModeFile(m_editor->layout)) {
+        m_promptedPairs.insert(key);
+        openPrepareDialog(true);
+    }
+}
+
+void ObjectEditor::openPrepareDialog(bool activation) {
+    if (!m_editor || !m_editor->layout || !m_editor->project || !m_editor->layout->tileset_primary || !m_editor->layout->tileset_secondary) {
+        QMessageBox::information(this, tr("Preparar tileset"), tr("Abra um mapa primeiro."));
+        return;
+    }
+    Layout *layout = m_editor->layout;
+    Project *project = m_editor->project;
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(activation ? tr("Modo Objetos: como usar o tileset?") : tr("Preparar tileset / limites"));
+    auto *lay = new QVBoxLayout(&dlg);
+    auto *intro = new QLabel(tr("Tileset primario: <b>%1</b>, secundario: <b>%2</b>.<br>Escolha onde os metatiles novos (gerados ao gravar a compilacao) serao colocados:")
+                             .arg(layout->tileset_primary->name, layout->tileset_secondary->name), &dlg);
+    intro->setWordWrap(true);
+    lay->addWidget(intro);
+    auto *rAppend = new QRadioButton(tr("Continuar como esta: acrescentar so no fim do tileset (padrao, mais seguro)"), &dlg);
+    auto *rFree = new QRadioButton(tr("Usar so os espacos livres: sobrescreve metatiles que NENHUM mapa usa (exige varredura)"), &dlg);
+    auto *rClean = new QRadioButton(tr("Limpar todo o tilemap: ZERA os metatiles do tileset (DESTRUTIVO; mapas antigos ficam vazios)"), &dlg);
+    lay->addWidget(rAppend); lay->addWidget(rFree); lay->addWidget(rClean);
+    const ObjectPrepare::Mode cur = ObjectPrepare::readMode(layout);
+    (cur == ObjectPrepare::FreeSlots ? rFree : cur == ObjectPrepare::Clean ? rClean : rAppend)->setChecked(true);
+
+    auto *cleanBox = new QGroupBox(tr("Quais tilesets limpar (so no modo limpar)"), &dlg);
+    auto *cb = new QHBoxLayout(cleanBox);
+    auto *chkP = new QCheckBox(tr("Primario (afeta TODOS os mapas que o usam)"), cleanBox);
+    auto *chkS = new QCheckBox(tr("Secundario"), cleanBox);
+    chkS->setChecked(true);
+    cb->addWidget(chkP); cb->addWidget(chkS);
+    lay->addWidget(cleanBox);
+    cleanBox->setEnabled(rClean->isChecked());
+    connect(rClean, &QRadioButton::toggled, cleanBox, &QWidget::setEnabled);
+
+    auto *report = new QPlainTextEdit(&dlg);
+    report->setReadOnly(true);
+    report->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    report->setMinimumHeight(180);
+    lay->addWidget(report);
+
+    auto *row = new QHBoxLayout();
+    auto *btnScan = new QPushButton(tr("Varrer mapas"), &dlg);
+    auto *btnLimits = new QPushButton(tr("Conferir limite de tiles (512)"), &dlg);
+    auto *btnSetLimits = new QPushButton(tr("Ajustar para 512/1024"), &dlg);
+    row->addWidget(btnScan); row->addWidget(btnLimits); row->addWidget(btnSetLimits);
+    lay->addLayout(row);
+    auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    bb->button(QDialogButtonBox::Ok)->setText(tr("Aplicar escolha"));
+    lay->addWidget(bb);
+    connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+
+    connect(btnScan, &QPushButton::clicked, &dlg, [&, this] {
+        const ObjectPrepare::Mode m = rClean->isChecked() ? ObjectPrepare::Clean : ObjectPrepare::FreeSlots;
+        QProgressDialog prog(tr("Varrendo mapas..."), tr("Cancelar"), 0, 100, &dlg);
+        prog.setWindowModality(Qt::WindowModal);
+        prog.setMinimumDuration(0);
+        const FreeScan sc = ObjectPrepare::scan(project, layout, m, [&](int c, int t) {
+            prog.setMaximum(qMax(1, t)); prog.setValue(c);
+            QApplication::processEvents();
+            return !prog.wasCanceled();
+        });
+        prog.close();
+        report->setPlainText(sc.text());
+    });
+    connect(btnLimits, &QPushButton::clicked, &dlg, [&] { report->setPlainText(ObjectPrepare::checkLimits(project).text()); });
+    connect(btnSetLimits, &QPushButton::clicked, &dlg, [&, this] {
+        const TileLimits lim = ObjectPrepare::checkLimits(project);
+        report->setPlainText(lim.text());
+        if (lim.ok && lim.isTarget()) return;
+        if (QMessageBox::warning(&dlg, tr("Ajustar limites"),
+                tr("Isto edita %1 (backup automatico). O codigo C do jogo tambem precisa suportar 512 tiles por tileset. Continuar?").arg(lim.filePath),
+                QMessageBox::Yes | QMessageBox::Cancel) != QMessageBox::Yes) return;
+        QString msg;
+        ObjectPrepare::applyLimits(project, &msg);
+        report->setPlainText(msg);
+    });
+
+    if (dlg.exec() != QDialog::Accepted) return;
+
+    const ObjectPrepare::Mode chosen = rClean->isChecked() ? ObjectPrepare::Clean : rFree->isChecked() ? ObjectPrepare::FreeSlots : ObjectPrepare::AppendOnly;
+    if (chosen == ObjectPrepare::Clean) {
+        if (!chkP->isChecked() && !chkS->isChecked()) { QMessageBox::warning(this, tr("Limpar"), tr("Escolha ao menos um tileset.")); return; }
+        if (QMessageBox::warning(this, tr("Limpar tilemap (1/2)"),
+                tr("Isto ZERA todos os metatiles do(s) tileset(s) escolhido(s). Todo mapa antigo que os usa vai ficar vazio/quebrado. Um backup dos arquivos do tileset e feito antes, mas teste so numa COPIA do projeto. Continuar?"),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) return;
+        bool okInput = false;
+        const QString typed = QInputDialog::getText(this, tr("Limpar tilemap (2/2)"), tr("Confirmacao final: digite LIMPAR para continuar."), QLineEdit::Normal, QString(), &okInput);
+        if (!okInput || typed.trimmed() != "LIMPAR") { QMessageBox::information(this, tr("Limpar"), tr("Cancelado. Nada foi alterado.")); return; }
+        QString msg;
+        const bool ok = ObjectPrepare::cleanMetatiles(layout, project, chkP->isChecked(), chkS->isChecked(), &msg);
+        QMessageBox::information(this, ok ? tr("Limpeza feita") : tr("Limpeza falhou"), msg);
+        if (!ok) return;
+    }
+    QString err;
+    if (!ObjectPrepare::writeMode(layout, chosen, &err)) {
+        QMessageBox::warning(this, tr("Preparar tileset"), tr("Nao consegui salvar o modo: %1").arg(err));
+        return;
+    }
+    statusBar()->showMessage(tr("Modo de alocacao: %1").arg(ObjectPrepare::modeName(chosen)), 6000);
 }
 
 void ObjectEditor::ensureLoaded() {

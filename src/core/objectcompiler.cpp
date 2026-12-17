@@ -3,6 +3,7 @@
 #include "objectpaint.h"
 #include "layerslice.h"
 #include "objectlibrary.h"
+#include "objectprepare.h"
 #include "tileset.h"
 #include "metatile.h"
 #include "project.h"
@@ -111,7 +112,11 @@ QString CompileReport::text() const {
     }
     s += fits() ? QObject::tr("\nResultado: CABE. Nenhum problema encontrado.\n")
                 : QObject::tr("\nResultado: NAO CABE / ha erros. Nada seria gravado.\n");
-    s += QObject::tr("\nObs.: ids novos so no fim do tileset; buracos livres so serao usados na Etapa 9 (varredura de todos os mapas).\n");
+    s += QObject::tr("\nModo de alocacao: %1").arg(allocMode.isEmpty() ? QObject::tr("so no fim") : allocMode);
+    if (freeSlotsPrimary || freeSlotsSecondary || holesUsedPrimary || holesUsedSecondary)
+        s += QObject::tr(" (livres: primario %1, secundario %2; usados: %3 e %4)")
+                .arg(freeSlotsPrimary).arg(freeSlotsSecondary).arg(holesUsedPrimary).arg(holesUsedSecondary);
+    s += QObject::tr("\nIds existentes nunca sao reordenados.\n");
     return s;
 }
 
@@ -122,6 +127,7 @@ struct NewMeta {
     Triple t;
     const Metatile *base = nullptr; // metatile da primeira celula que usa a tripla (herda atributos)
     bool secondary = false;
+    bool hole = false;   // sobrescreve um metatile livre em vez de acrescentar no fim
     int id = -1;
 };
 
@@ -140,7 +146,7 @@ struct Plan {
 
 } // namespace
 
-static Plan buildPlan(const Layout *layout) {
+static Plan buildPlan(const Layout *layout, Project *project) {
     Plan plan;
     CompileReport &r = plan.report;
     if (!layout) { r.error = QObject::tr("nenhum mapa carregado."); return plan; }
@@ -177,6 +183,20 @@ static Plan buildPlan(const Layout *layout) {
                     props[l].insert(k, sp);
                 }
             }
+        }
+    }
+
+    // Etapa 9: modo de alocacao.
+    const ObjectPrepare::Mode allocMode = ObjectPrepare::readMode(layout);
+    r.allocMode = ObjectPrepare::modeName(allocMode);
+    QList<int> holesP, holesS;
+    if (allocMode != ObjectPrepare::AppendOnly) {
+        if (!project) {
+            r.warnings << QObject::tr("Modo '%1' ativo, mas sem projeto para varrer os mapas: acrescentando no fim.").arg(r.allocMode);
+        } else {
+            const FreeScan sc = ObjectPrepare::scan(project, layout, allocMode);
+            if (sc.valid) { holesP = sc.freePrimary; holesS = sc.freeSecondary; r.freeSlotsPrimary = holesP.size(); r.freeSlotsSecondary = holesS.size(); }
+            else r.warnings << QObject::tr("Varredura de espacos livres falhou (%1): acrescentando no fim.").arg(sc.error);
         }
     }
 
@@ -283,18 +303,34 @@ static Plan buildPlan(const Layout *layout) {
     r.primaryMax = primary->maxMetatiles();
     r.secondaryUsed = secondary->numMetatiles();
     r.secondaryMax = secondary->maxMetatiles();
-    if (r.newToPrimary > 0) r.firstNewPrimaryId = primary->firstMetatileId() + primary->numMetatiles();
-    if (r.newToSecondary > 0) r.firstNewSecondaryId = secondary->firstMetatileId() + secondary->numMetatiles();
     {
+        // Buracos que foram reaproveitados por triplas existentes deixam de estar livres.
+        QSet<int> reused;
+        for (auto it = plan.idOfKey.constBegin(); it != plan.idOfKey.constEnd(); ++it) reused.insert(it.value());
+        auto prune = [&](QList<int> &l) { QList<int> o; for (int id : l) if (!reused.contains(id)) o << id; l = o; };
+        prune(holesP); prune(holesS);
+
         int nextP = primary->firstMetatileId() + primary->numMetatiles();
         int nextS = secondary->firstMetatileId() + secondary->numMetatiles();
+        int appendP = 0, appendS = 0;
         for (NewMeta &nm : plan.news) {
-            nm.id = nm.secondary ? nextS++ : nextP++;
+            QList<int> &pool = nm.secondary ? holesS : holesP;
+            if (!pool.isEmpty()) {
+                nm.id = pool.takeFirst();
+                nm.hole = true;
+                if (nm.secondary) r.holesUsedSecondary++; else r.holesUsedPrimary++;
+            } else if (nm.secondary) {
+                if (appendS++ == 0) r.firstNewSecondaryId = nextS;
+                nm.id = nextS++;
+            } else {
+                if (appendP++ == 0) r.firstNewPrimaryId = nextP;
+                nm.id = nextP++;
+            }
             plan.idOfKey.insert(nm.t.fullKey(), nm.id);
         }
+        r.primaryUsed += appendP;
+        r.secondaryUsed += appendS;
     }
-    r.primaryUsed += r.newToPrimary;
-    r.secondaryUsed += r.newToSecondary;
 
     if (r.primaryUsed > r.primaryMax)
         r.errors << QObject::tr("Estoura o limite de metatiles do primario (%1 > %2).").arg(r.primaryUsed).arg(r.primaryMax);
@@ -311,8 +347,8 @@ static Plan buildPlan(const Layout *layout) {
     return plan;
 }
 
-CompileReport ObjectCompiler::simulate(const Layout *layout) {
-    return buildPlan(layout).report;
+CompileReport ObjectCompiler::simulate(const Layout *layout, Project *project) {
+    return buildPlan(layout, project).report;
 }
 
 // ---------------------------------------------------------------- Etapa 7: gravacao
@@ -365,7 +401,7 @@ bool ObjectCompiler::apply(Layout *layout, Project *project, QString *message) {
     QString &msg = message ? *message : dummy;
     if (!layout || !project) { msg = QObject::tr("Nenhum mapa/projeto carregado."); return false; }
 
-    Plan plan = buildPlan(layout);
+    Plan plan = buildPlan(layout, project);
     if (!plan.report.valid) { msg = plan.report.text(); return false; }
     if (!plan.report.fits()) { msg = plan.report.text(); return false; }
     if (plan.painted.isEmpty()) { msg = QObject::tr("Nada a gravar: nenhuma celula tem pintura de objetos."); return false; }
@@ -374,6 +410,8 @@ bool ObjectCompiler::apply(Layout *layout, Project *project, QString *message) {
     Tileset *secondary = layout->tileset_secondary;
     const bool touchPrimary = plan.report.newToPrimary > 0;
     const bool touchSecondary = plan.report.newToSecondary > 0;
+    if (plan.report.allocMode == ObjectPrepare::modeName(ObjectPrepare::Clean) && (plan.report.holesUsedPrimary || plan.report.holesUsedSecondary))
+        plan.report.warnings << QObject::tr("Modo tilemap limpo: metatiles em branco serao sobrescritos.");
 
     // Celulas a remapear (so as pintadas cujo id final difere do atual).
     struct Remap { int x, y; Block oldBlock; Block newBlock; };
@@ -406,7 +444,10 @@ bool ObjectCompiler::apply(Layout *layout, Project *project, QString *message) {
     // 2) Acrescentar metatiles novos em memoria (so no fim) e gravar os .bin de forma atomica.
     const int origPrimaryCount = primary->numMetatiles();
     const int origSecondaryCount = secondary->numMetatiles();
+    struct HoleUndo { Tileset *ts; int index; Metatile old; };
+    QList<HoleUndo> holeUndo;
     auto rollbackMemory = [&] {
+        for (const HoleUndo &h : holeUndo) *h.ts->metatiles().at(h.index) = h.old;
         primary->resizeMetatiles(origPrimaryCount);
         secondary->resizeMetatiles(origSecondaryCount);
     };
@@ -420,7 +461,16 @@ bool ObjectCompiler::apply(Layout *layout, Project *project, QString *message) {
             mt->setTerrainType(nm.t.attr[1]);
             mt->setEncounterType(nm.t.attr[2]);
         }
-        (nm.secondary ? secondary : primary)->addMetatile(mt);
+        Tileset *dest = nm.secondary ? secondary : primary;
+        if (nm.hole) {
+            const int idx = nm.id - dest->firstMetatileId();
+            if (idx < 0 || idx >= dest->numMetatiles()) { delete mt; rollbackMemory(); msg = QObject::tr("Buraco invalido (id %1). Nada foi gravado.").arg(nm.id); return false; }
+            holeUndo.append({dest, idx, *dest->metatiles().at(idx)});
+            *dest->metatiles().at(idx) = *mt;
+            delete mt;
+        } else {
+            dest->addMetatile(mt);
+        }
     }
     QString err;
     bool ok = true;
@@ -444,7 +494,8 @@ bool ObjectCompiler::apply(Layout *layout, Project *project, QString *message) {
     }
 
     layout->clearSliceOverrides();
-    msg = QObject::tr("Gravado com sucesso.\n\nMetatiles novos: %1 (primario %2, secundario %3)\nCelulas do mapa atualizadas: %4\nBackup em: %5\n\nReabra o mapa (e o editor de tileset, se estiver aberto) para ver tudo atualizado. Depois rode o make do projeto do jogo.")
-            .arg(plan.news.size()).arg(plan.report.newToPrimary).arg(plan.report.newToSecondary).arg(remaps.size()).arg(backupDir);
+    msg = QObject::tr("Gravado com sucesso.\n\nMetatiles novos: %1 (primario %2, secundario %3; em espacos livres: %6)\nCelulas do mapa atualizadas: %4\nBackup em: %5\n\nReabra o mapa (e o editor de tileset, se estiver aberto) para ver tudo atualizado. Depois rode o make do projeto do jogo.")
+            .arg(plan.news.size()).arg(plan.report.newToPrimary).arg(plan.report.newToSecondary).arg(remaps.size()).arg(backupDir)
+            .arg(plan.report.holesUsedPrimary + plan.report.holesUsedSecondary);
     return true;
 }
