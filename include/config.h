@@ -307,6 +307,7 @@ public:
         // Reset non-version-specific settings
         this->usePoryScript = false;
         this->tripleLayerMetatilesEnabled = false;
+        this->objectModeEnabled = false;
         this->defaultMetatileId = 1;
         this->defaultElevation = 3;
         this->defaultCollision = 0;
@@ -381,6 +382,9 @@ public:
     bool floorNumberEnabled;
     bool createMapTextFileEnabled;
     bool tripleLayerMetatilesEnabled;
+    bool objectModeEnabled;
+    // O Modo Objetos só vale com Triple Layer ativo.
+    bool isObjectModeActive() const { return this->objectModeEnabled && this->tripleLayerMetatilesEnabled; }
     uint16_t defaultMetatileId;
     uint16_t defaultElevation;
     uint16_t defaultCollision;

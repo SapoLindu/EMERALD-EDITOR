@@ -16,6 +16,7 @@
 #include "config.h"
 #include "map.h"
 #include "editor.h"
+#include "objecteditor.h"
 #include "tileseteditor.h"
 #include "regionmapeditor.h"
 #include "mapimageexporter.h"
@@ -317,6 +318,8 @@ signals:
 private:
     QLabel *label_MapRulerStatus = nullptr;
     QPointer<TilesetEditor> tilesetEditor = nullptr;
+    QPointer<ObjectEditor> objectEditor = nullptr;
+    void openObjectEditor();
     QPointer<RegionMapEditor> regionMapEditor = nullptr;
     QPointer<ShortcutsEditor> shortcutsEditor = nullptr;
     QPointer<MapImageExporter> mapImageExporter = nullptr;
@@ -377,6 +380,7 @@ private:
     bool userSetLayout(const QString &layoutId);
     bool userSetMap(const QString &mapName);
     void redrawMapScene();
+    void updateObjectLayersUi();
     void refreshMapScene();
     void refreshMetatileViews();
     void refreshCollisionSelector();

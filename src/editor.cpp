@@ -1448,6 +1448,12 @@ void Editor::mouseEvent_map(QGraphicsSceneMouseEvent *event, LayoutPixmapItem *i
 
     QPoint pos = Metatile::coordFromPixmapCoord(event->pos());
 
+    // Modo Objetos (etapa 5): pintar/apagar fatias por camada, so em memoria.
+    if (this->editMode == EditMode::Metatiles && editAction == EditAction::Paint && handleObjectPaint(event, item)) {
+        setStatusFromMapPos(pos);
+        return;
+    }
+
     if (this->editMode == EditMode::Metatiles || this->editMode == EditMode::Collision) {
         if (editAction == EditAction::Paint) {
             if (event->buttons() & Qt::RightButton) {
@@ -1927,6 +1933,17 @@ void Editor::updateMapBorder() {
 void Editor::updateMapConnections() {
     for (auto item : connection_items)
         item->render(true);
+}
+
+// Redesenha tudo que mostra metatiles na cena do mapa.
+void Editor::updateMapLayerVisibility() {
+    if (!this->layout || !this->map_item)
+        return;
+    this->map_item->draw(true);
+    updateMapBorder();
+    updateMapConnections();
+    for (auto &item : this->diving_map_items)
+        item->updatePixmap();
 }
 
 void Editor::toggleGrid(bool checked) {
@@ -2484,4 +2501,29 @@ void Editor::setCollisionGraphics() {
         }
         collisionIcons.append(sublist);
     }
+}
+
+
+// Modo Objetos (etapa 5). Devolve true se o evento foi tratado aqui.
+bool Editor::handleObjectPaint(QGraphicsSceneMouseEvent *event, LayoutPixmapItem *item) {
+    const ObjectPaintState &st = objectPaintState();
+    if (st.tool == ObjectPaintState::Off || !item || !item->layout || !projectConfig.tripleLayerMetatilesEnabled) return false;
+    if (dynamic_cast<CollisionPixmapItem*>(item)) return false;
+    if (event->type() == QEvent::GraphicsSceneMouseRelease) return event->button() == Qt::LeftButton;
+    if (!(event->buttons() & Qt::LeftButton)) return false; // botao direito continua escolhendo metatile
+    const QPoint pos = Metatile::coordFromPixmapCoord(event->pos());
+    Layout *layout = item->layout;
+    if (st.tool == ObjectPaintState::Erase) {
+        layout->setSliceOverride(pos.x(), pos.y(), st.activeLayer, LayerSlice());
+    } else {
+        for (int dy = 0; dy < st.brushH; dy++) {
+            for (int dx = 0; dx < st.brushW; dx++) {
+                const LayerSlice &slice = st.brush.at(dy * st.brushW + dx);
+                if (slice.isEmpty()) continue; // celula vazia do pincel = transparente
+                layout->setSliceOverride(pos.x() + dx, pos.y() + dy, st.activeLayer, slice);
+            }
+        }
+    }
+    item->draw();
+    return true;
 }

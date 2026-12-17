@@ -130,6 +130,9 @@ SOURCES += src/core/advancemapparser.cpp \
     src/ui/palettecolorsearch.cpp \
     src/ui/paletteeditor.cpp \
     src/ui/selectablepixmapitem.cpp \
+    src/core/layerslice.cpp \
+    src/ui/objecteditor.cpp \
+    src/core/objectlibrary.cpp \
     src/ui/tileseteditor.cpp \
     src/ui/tileseteditormetatileselector.cpp \
     src/ui/tileseteditortileselector.cpp \
@@ -260,6 +263,10 @@ HEADERS  += include/core/advancemapparser.h \
     include/ui/palettecolorsearch.h \
     include/ui/paletteeditor.h \
     include/ui/selectablepixmapitem.h \
+    include/core/layerslice.h \
+    include/ui/objecteditor.h \
+    include/core/objectlibrary.h \
+    include/core/objectpaint.h \
     include/ui/tileseteditor.h \
     include/ui/tileseteditormetatileselector.h \
     include/ui/tileseteditortileselector.h \

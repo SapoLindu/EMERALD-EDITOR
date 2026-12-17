@@ -4,6 +4,9 @@
 
 #include "blockdata.h"
 #include "tileset.h"
+#include "objectpaint.h"
+#include <QHash>
+#include <QSet>
 #include <QImage>
 #include <QPixmap>
 #include <QString>
@@ -76,6 +79,25 @@ public:
         static const QList<int> defaultLayerOrder = {0, 1, 2};
         return !s_globalMetatileLayerOrder.isEmpty() ? s_globalMetatileLayerOrder : defaultLayerOrder;
     }
+
+    // Camadas escondidas na tela do mapa (Modo Objetos). Bit 0 = camada 1. Não altera nenhum arquivo.
+    static void setLayerHidden(int layer, bool hidden) {
+        if (hidden) s_hiddenLayers |= (1 << layer);
+        else s_hiddenLayers &= ~(1 << layer);
+    }
+    QList<int> visibleLayerOrder() const {
+        QList<int> order;
+        for (const int layer : metatileLayerOrder()) {
+            if (!(s_hiddenLayers & (1 << layer)))
+                order.append(layer);
+        }
+        return order;
+    }
+
+    // ---- Modo Objetos (etapa 5): substituicao de fatias por celula, SOMENTE em memoria ----
+    void setSliceOverride(int x, int y, int layer, const LayerSlice &slice);
+    void clearSliceOverrides();
+    bool hasSliceOverrides() const { return !m_sliceOverrides.isEmpty(); }
 
     void setMetatileLayerOpacity(const QList<float> &layerOpacity) { m_metatileLayerOpacity = layerOpacity; }
     const QList<float> &metatileLayerOpacity() const {
@@ -185,6 +207,14 @@ private:
     QList<float> m_metatileLayerOpacity;
     static QList<int> s_globalMetatileLayerOrder;
     static QList<float> s_globalMetatileLayerOpacity;
+    static int s_hiddenLayers;
+    // Camadas escondidas quando as imagens em cache foram desenhadas.
+    int m_imageHiddenLayers = 0;
+    int m_borderHiddenLayers = 0;
+    QHash<int, SliceOverride> m_sliceOverrides;
+    QSet<int> m_sliceOverridesDirty;
+    const SliceOverride *validSliceOverride(int index, uint16_t metatileId);
+    QImage renderSliceOverride(const SliceOverride &ov, uint16_t metatileId, const Layout *fromLayout) const;
 
 signals:
     void dimensionsChanged(const QSize &size);

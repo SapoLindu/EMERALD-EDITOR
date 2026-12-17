@@ -10,6 +10,7 @@
 
 QList<int> Layout::s_globalMetatileLayerOrder;
 QList<float> Layout::s_globalMetatileLayerOpacity;
+int Layout::s_hiddenLayers = 0;
 
 Layout::Layout(const Layout &other) : Layout() {
     copyFrom(&other);
@@ -370,6 +371,12 @@ QPixmap Layout::render(bool ignoreCache, Layout *fromLayout, const QRect &bounds
         return this->pixmap;
     }
 
+    // A visibilidade das camadas mudou desde o último desenho: redesenhar tudo.
+    if (m_imageHiddenLayers != s_hiddenLayers) {
+        m_imageHiddenLayers = s_hiddenLayers;
+        ignoreCache = true;
+    }
+
     // There are a lot of external changes that can invalidate a general metatile image cache.
     // However, during a single pass at rendering the layout there shouldn't be any changes to
     // the tiles, tileset palettes, or metatile layer order/opacity, and layouts often have
@@ -378,7 +385,7 @@ QPixmap Layout::render(bool ignoreCache, Layout *fromLayout, const QRect &bounds
 
     QPainter painter(&this->image);
     for (int i = 0; i < this->blockdata.length(); i++) {
-        if (!ignoreCache && !layoutBlockChanged(i, this->blockdata, this->cached_blockdata)) {
+        if (!ignoreCache && !layoutBlockChanged(i, this->blockdata, this->cached_blockdata) && !m_sliceOverridesDirty.contains(i)) {
             continue;
         }
         int x = this->width ? ((i % this->width) * Metatile::pixelWidth()) : 0;
@@ -389,19 +396,23 @@ QPixmap Layout::render(bool ignoreCache, Layout *fromLayout, const QRect &bounds
 
         uint16_t metatileId = this->blockdata.at(i).metatileId();
         QImage metatileImage;
-        if (imageCache.contains(metatileId)) {
+        const SliceOverride *sliceOv = validSliceOverride(i, metatileId);
+        if (sliceOv) {
+            metatileImage = renderSliceOverride(*sliceOv, metatileId, fromLayout);
+        } else if (imageCache.contains(metatileId)) {
             metatileImage = imageCache.value(metatileId);
         } else {
             metatileImage = getMetatileImage(
                 metatileId,
                 fromLayout ? fromLayout->tileset_primary   : this->tileset_primary,
                 fromLayout ? fromLayout->tileset_secondary : this->tileset_secondary,
-                metatileLayerOrder(),
+                visibleLayerOrder(),
                 metatileLayerOpacity()
             );
             imageCache.insert(metatileId, metatileImage);
         }
         painter.drawImage(x, y, metatileImage);
+        m_sliceOverridesDirty.remove(i);
         changed_any = true;
     }
     painter.end();
@@ -459,6 +470,10 @@ QPixmap Layout::renderBorder(bool ignoreCache) {
         this->border_pixmap = this->border_pixmap.fromImage(this->border_image);
         return this->border_pixmap;
     }
+    if (m_borderHiddenLayers != s_hiddenLayers) {
+        m_borderHiddenLayers = s_hiddenLayers;
+        ignoreCache = true;
+    }
     QPainter painter(&this->border_image);
     for (int i = 0; i < this->border.length(); i++) {
         if (!ignoreCache && (!border_resized && !layoutBlockChanged(i, this->border, this->cached_border))) {
@@ -468,7 +483,11 @@ QPixmap Layout::renderBorder(bool ignoreCache) {
         changed_any = true;
         Block block = this->border.at(i);
         uint16_t metatileId = block.metatileId();
-        QImage metatile_image = getMetatileImage(metatileId, this);
+        QImage metatile_image = getMetatileImage(metatileId,
+                                                 this->tileset_primary,
+                                                 this->tileset_secondary,
+                                                 visibleLayerOrder(),
+                                                 metatileLayerOpacity());
         int x = this->border_width ? ((i % this->border_width) * Metatile::pixelWidth()) : 0;
         int y = this->border_width ? ((i / this->border_width) * Metatile::pixelHeight()) : 0;
         painter.drawImage(x, y, metatile_image);
@@ -624,4 +643,57 @@ Blockdata Layout::readBlockdata(const QString &path, QString *error) {
     }
 
     return blockdata;
+}
+
+
+// ---------------------------------------------------------------- Modo Objetos (etapa 5)
+
+void Layout::setSliceOverride(int x, int y, int layer, const LayerSlice &slice) {
+    if (layer < 0 || layer > 2 || x < 0 || y < 0 || x >= this->width || y >= this->height) return;
+    const int index = y * this->width + x;
+    if (index < 0 || index >= this->blockdata.length()) return;
+    const uint16_t metatileId = this->blockdata.at(index).metatileId();
+    SliceOverride ov;
+    auto it = m_sliceOverrides.constFind(index);
+    if (it != m_sliceOverrides.constEnd() && it.value().baseMetatileId == metatileId && it.value().layoutWidth == this->width) {
+        ov = it.value();
+    } else {
+        ov.baseMetatileId = metatileId;
+        ov.layoutWidth = this->width;
+    }
+    ov.mask |= (1 << layer);
+    ov.slices[layer] = slice;
+    m_sliceOverrides.insert(index, ov);
+    m_sliceOverridesDirty.insert(index);
+}
+
+void Layout::clearSliceOverrides() {
+    for (auto it = m_sliceOverrides.constBegin(); it != m_sliceOverrides.constEnd(); ++it) m_sliceOverridesDirty.insert(it.key());
+    m_sliceOverrides.clear();
+}
+
+const SliceOverride *Layout::validSliceOverride(int index, uint16_t metatileId) {
+    auto it = m_sliceOverrides.constFind(index);
+    if (it == m_sliceOverrides.constEnd()) return nullptr;
+    if (it.value().baseMetatileId != metatileId || it.value().layoutWidth != this->width) {
+        m_sliceOverrides.remove(index); // o metatile da celula mudou: a substituicao nao vale mais
+        return nullptr;
+    }
+    return &it.value();
+}
+
+QImage Layout::renderSliceOverride(const SliceOverride &ov, uint16_t metatileId, const Layout *fromLayout) const {
+    const Tileset *primary = fromLayout ? fromLayout->tileset_primary : this->tileset_primary;
+    const Tileset *secondary = fromLayout ? fromLayout->tileset_secondary : this->tileset_secondary;
+    Metatile *base = Tileset::getMetatile(metatileId, const_cast<Tileset*>(primary), const_cast<Tileset*>(secondary));
+    if (!base) return getMetatileImage(metatileId, primary, secondary, visibleLayerOrder(), metatileLayerOpacity());
+    Metatile tmp = *base;
+    for (int l = 0; l < 3; l++) {
+        if (!(ov.mask & (1 << l))) continue;
+        for (int t = 0; t < Metatile::tilesPerLayer(); t++) {
+            const int idx = l * Metatile::tilesPerLayer() + t;
+            if (idx < tmp.tiles.length() && t < 4) tmp.tiles[idx] = ov.slices[l].tiles[t];
+        }
+    }
+    return getMetatileImage(&tmp, primary, secondary, visibleLayerOrder(), metatileLayerOpacity());
 }

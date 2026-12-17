@@ -413,8 +413,24 @@ void MainWindow::initExtraSignals() {
     connect(ui->action_NewMap, &QAction::triggered, this, &MainWindow::openNewMapDialog);
     connect(ui->action_NewLayout, &QAction::triggered, this, &MainWindow::openNewLayoutDialog);
     connect(ui->comboBox_LayoutSelector, &NoScrollComboBox::editingFinished, this, &MainWindow::onLayoutSelectorEditingFinished);
+    // Modo Objetos (etapa 3): janela de fatias, somente leitura
+    {
+        QAction *objectsAction = new QAction(tr("Objetos (fatias das camadas)..."), this);
+        ui->menuTools->insertAction(ui->actionTileset_Editor, objectsAction);
+        connect(objectsAction, &QAction::triggered, this, &MainWindow::openObjectEditor);
+    }
     connect(ui->checkBox_smartPaths, &QCheckBox::toggled, this, &MainWindow::setSmartPathsEnabled);
     connect(ui->checkBox_ToggleBorder, &QCheckBox::toggled, this, &MainWindow::setBorderVisibility);
+
+    // Mostrar/esconder camadas (Modo Objetos)
+    const QList<QCheckBox*> layerCheckBoxes = { ui->checkBox_Layer1, ui->checkBox_Layer2, ui->checkBox_Layer3 };
+    for (int layer = 0; layer < layerCheckBoxes.length(); layer++) {
+        connect(layerCheckBoxes.at(layer), &QCheckBox::toggled, [this, layer](bool checked) {
+            Layout::setLayerHidden(layer, !checked);
+            this->editor->updateMapLayerVisibility();
+        });
+    }
+    ui->widget_ObjectLayers->setVisible(false);
     connect(ui->checkBox_MirrorConnections, &QCheckBox::toggled, this, &MainWindow::setMirrorConnectionsEnabled);
     connect(ui->comboBox_PrimaryTileset, &NoScrollComboBox::editingFinished, [this] { setPrimaryTileset(ui->comboBox_PrimaryTileset->currentText()); });
     connect(ui->comboBox_SecondaryTileset, &NoScrollComboBox::editingFinished, [this] { setSecondaryTileset(ui->comboBox_SecondaryTileset->currentText()); });
@@ -1445,7 +1461,21 @@ void MainWindow::redrawMapScene() {
     refreshMapScene();
 }
 
+// As caixas de camada só aparecem com o Modo Objetos ativo.
+void MainWindow::updateObjectLayersUi() {
+    const bool active = projectConfig.isObjectModeActive();
+    ui->widget_ObjectLayers->setVisible(active);
+    if (!active) {
+        // Nunca deixar camada escondida sem ter como mostrar de novo.
+        ui->checkBox_Layer1->setChecked(true);
+        ui->checkBox_Layer2->setChecked(true);
+        ui->checkBox_Layer3->setChecked(true);
+    }
+}
+
 void MainWindow::refreshMapScene() {
+    if (this->objectEditor) this->objectEditor->onLayoutChanged();
+    updateObjectLayersUi();
     ui->graphicsView_Map->setScene(editor->scene);
     ui->graphicsView_Map->setSceneRect(editor->scene->sceneRect());
     ui->graphicsView_Map->editor = editor;
@@ -3135,6 +3165,14 @@ void MainWindow::on_actionTileset_Editor_triggered()
 void MainWindow::initTilesetEditor() {
     this->tilesetEditor = new TilesetEditor(this->editor->project, this->editor->layout, this);
     connect(this->tilesetEditor, &TilesetEditor::tilesetsSaved, this, &MainWindow::onTilesetsSaved);
+}
+
+void MainWindow::openObjectEditor() {
+    if (!this->objectEditor) {
+        this->objectEditor = new ObjectEditor(this->editor, this);
+    }
+    Util::show(this->objectEditor);
+    this->objectEditor->refresh();
 }
 
 MapListToolBar* MainWindow::getMapListToolBar(int tab) {

@@ -564,6 +564,63 @@
                     </widget>
                    </item>
                    <item>
+                    <widget class="QWidget" name="widget_ObjectLayers" native="true">
+                     <layout class="QHBoxLayout" name="horizontalLayout_ObjectLayers">
+                      <property name="leftMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="topMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="rightMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="bottomMargin">
+                       <number>0</number>
+                      </property>
+                        <item>
+                         <widget class="QCheckBox" name="checkBox_Layer1">
+                          <property name="toolTip">
+                           <string>Mostra ou esconde a camada 1 (fundo) na tela do mapa. Não altera o arquivo.</string>
+                          </property>
+                          <property name="text">
+                           <string>C1</string>
+                          </property>
+                          <property name="checked">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QCheckBox" name="checkBox_Layer2">
+                          <property name="toolTip">
+                           <string>Mostra ou esconde a camada 2 (meio) na tela do mapa. Não altera o arquivo.</string>
+                          </property>
+                          <property name="text">
+                           <string>C2</string>
+                          </property>
+                          <property name="checked">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QCheckBox" name="checkBox_Layer3">
+                          <property name="toolTip">
+                           <string>Mostra ou esconde a camada 3 (topo) na tela do mapa. Não altera o arquivo.</string>
+                          </property>
+                          <property name="text">
+                           <string>C3</string>
+                          </property>
+                          <property name="checked">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                     </layout>
+                    </widget>
+                   </item>
+                   <item>
                     <widget class="QPushButton" name="pushButton_ChangeDimensions">
                      <property name="toolTip">
                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Change a map layout's width and height.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>

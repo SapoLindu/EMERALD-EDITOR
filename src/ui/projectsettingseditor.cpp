@@ -79,6 +79,9 @@ void ProjectSettingsEditor::connectSignals() {
     connect(ui->spinBox_EncounterTypeMask, &UIntSpinBox::textChanged, this, &ProjectSettingsEditor::updateAttributeMaskOverlapWarning);
     connect(ui->spinBox_TerrainTypeMask,   &UIntSpinBox::textChanged, this, &ProjectSettingsEditor::updateAttributeMaskOverlapWarning);
 
+    // Modo Objetos depende do Triple Layer
+    connect(ui->checkBox_EnableTripleLayerMetatiles, &QCheckBox::toggled, [this](bool) { this->updateObjectModeState(); });
+
     // Record that there are unsaved changes if any of the settings are modified
     for (auto combo : ui->centralwidget->findChildren<NoScrollComboBox *>()){
          // Changes to these two combo boxes are just for info display, don't mark as unsaved
@@ -95,6 +98,19 @@ void ProjectSettingsEditor::connectSignals() {
         connect(spinBox, &QSpinBox::textChanged, this, &ProjectSettingsEditor::markEdited);
     for (auto spinBox : ui->centralwidget->findChildren<UIntSpinBox *>())
         connect(spinBox, &UIntSpinBox::textChanged, this, &ProjectSettingsEditor::markEdited);
+}
+
+// O Modo Objetos fica bloqueado (e desmarcado) enquanto o Triple Layer estiver desligado.
+void ProjectSettingsEditor::updateObjectModeState() {
+    const bool tripleLayer = ui->checkBox_EnableTripleLayerMetatiles->isChecked();
+    auto checkBox = ui->checkBox_EnableObjectMode;
+    if (!tripleLayer)
+        checkBox->setChecked(false);
+    checkBox->setEnabled(tripleLayer);
+    checkBox->setText(tripleLayer ? "Modo Objetos" : "Modo Objetos (requer Triple Layer)");
+    checkBox->setToolTip(Util::toHtmlParagraph(tripleLayer
+        ? "Ativa o desenho de mapas por blocos em 3 camadas. Ainda em desenvolvimento."
+        : "Ative 'Enable Triple Layer Metatiles' para poder usar o Modo Objetos."));
 }
 
 void ProjectSettingsEditor::markEdited() {
@@ -462,6 +478,8 @@ void ProjectSettingsEditor::refresh() {
     ui->checkBox_ShowWildEncounterTables->setChecked(userConfig.useEncounterJson);
     ui->checkBox_CreateTextFile->setChecked(projectConfig.createMapTextFileEnabled);
     ui->checkBox_EnableTripleLayerMetatiles->setChecked(projectConfig.tripleLayerMetatilesEnabled);
+    ui->checkBox_EnableObjectMode->setChecked(projectConfig.objectModeEnabled);
+    this->updateObjectModeState();
     ui->checkBox_EnableRequiresItemfinder->setChecked(projectConfig.hiddenItemRequiresItemfinderEnabled);
     ui->checkBox_EnableQuantity->setChecked(projectConfig.hiddenItemQuantityEnabled);
     ui->checkBox_EnableCloneObjects->setChecked(projectConfig.eventCloneObjectEnabled);
@@ -565,6 +583,7 @@ void ProjectSettingsEditor::save() {
     userConfig.useEncounterJson = ui->checkBox_ShowWildEncounterTables->isChecked();
     projectConfig.createMapTextFileEnabled = ui->checkBox_CreateTextFile->isChecked();
     projectConfig.tripleLayerMetatilesEnabled = ui->checkBox_EnableTripleLayerMetatiles->isChecked();
+    projectConfig.objectModeEnabled = ui->checkBox_EnableObjectMode->isChecked();
     projectConfig.hiddenItemRequiresItemfinderEnabled = ui->checkBox_EnableRequiresItemfinder->isChecked();
     projectConfig.hiddenItemQuantityEnabled = ui->checkBox_EnableQuantity->isChecked();
     projectConfig.eventCloneObjectEnabled = ui->checkBox_EnableCloneObjects->isChecked();

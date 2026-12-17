@@ -86,6 +86,8 @@ public:
 
     void updateMapBorder();
     void updateMapConnections();
+    bool handleObjectPaint(QGraphicsSceneMouseEvent *event, LayoutPixmapItem *item); // Modo Objetos (etapa 5)
+    void updateMapLayerVisibility();
 
     void setConnectionsVisibility(bool visible);
     void updateDivingMapsVisibility();

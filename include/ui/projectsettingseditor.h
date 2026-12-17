@@ -49,6 +49,7 @@ private:
     bool promptSaveChanges();
     bool promptRestoreDefaults();
 
+    void updateObjectModeState();
     void setBorderMetatilesUi(bool customSize);
     void setBorderMetatileIds(bool customSize, QList<uint16_t> metatileIds);
     QList<uint16_t> getBorderMetatileIds(bool customSize);
