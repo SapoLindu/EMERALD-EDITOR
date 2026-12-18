@@ -407,7 +407,7 @@ QPixmap Layout::render(bool ignoreCache, Layout *fromLayout, const QRect &bounds
                 fromLayout ? fromLayout->tileset_primary   : this->tileset_primary,
                 fromLayout ? fromLayout->tileset_secondary : this->tileset_secondary,
                 visibleLayerOrder(),
-                metatileLayerOpacity()
+                effectiveLayerOpacity()
             );
             imageCache.insert(metatileId, metatileImage);
         }
@@ -487,7 +487,7 @@ QPixmap Layout::renderBorder(bool ignoreCache) {
                                                  this->tileset_primary,
                                                  this->tileset_secondary,
                                                  visibleLayerOrder(),
-                                                 metatileLayerOpacity());
+                                                 effectiveLayerOpacity());
         int x = this->border_width ? ((i % this->border_width) * Metatile::pixelWidth()) : 0;
         int y = this->border_width ? ((i / this->border_width) * Metatile::pixelHeight()) : 0;
         painter.drawImage(x, y, metatile_image);
@@ -686,7 +686,7 @@ QImage Layout::renderSliceOverride(const SliceOverride &ov, uint16_t metatileId,
     const Tileset *primary = fromLayout ? fromLayout->tileset_primary : this->tileset_primary;
     const Tileset *secondary = fromLayout ? fromLayout->tileset_secondary : this->tileset_secondary;
     Metatile *base = Tileset::getMetatile(metatileId, const_cast<Tileset*>(primary), const_cast<Tileset*>(secondary));
-    if (!base) return getMetatileImage(metatileId, primary, secondary, visibleLayerOrder(), metatileLayerOpacity());
+    if (!base) return getMetatileImage(metatileId, primary, secondary, visibleLayerOrder(), effectiveLayerOpacity());
     Metatile tmp = *base;
     for (int l = 0; l < 3; l++) {
         if (!(ov.mask & (1 << l))) continue;
@@ -695,5 +695,5 @@ QImage Layout::renderSliceOverride(const SliceOverride &ov, uint16_t metatileId,
             if (idx < tmp.tiles.length() && t < 4) tmp.tiles[idx] = ov.slices[l].tiles[t];
         }
     }
-    return getMetatileImage(&tmp, primary, secondary, visibleLayerOrder(), metatileLayerOpacity());
+    return getMetatileImage(&tmp, primary, secondary, visibleLayerOrder(), effectiveLayerOpacity());
 }

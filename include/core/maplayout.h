@@ -85,13 +85,16 @@ public:
         if (hidden) s_hiddenLayers |= (1 << layer);
         else s_hiddenLayers &= ~(1 << layer);
     }
-    QList<int> visibleLayerOrder() const {
-        QList<int> order;
-        for (const int layer : metatileLayerOrder()) {
-            if (!(s_hiddenLayers & (1 << layer)))
-                order.append(layer);
+    // Camadas "escondidas" continuam desenhadas, mas com 75% de transparencia (25% de opacidade).
+    QList<int> visibleLayerOrder() const { return metatileLayerOrder(); }
+    QList<float> effectiveLayerOpacity() const {
+        QList<float> opacity = metatileLayerOpacity();
+        for (int layer = 0; layer < 3; layer++) {
+            const float base = opacity.value(layer, 1.0f);
+            while (opacity.length() <= layer) opacity.append(1.0f);
+            opacity[layer] = (s_hiddenLayers & (1 << layer)) ? base * 0.25f : base;
         }
-        return order;
+        return opacity;
     }
 
     // ---- Modo Objetos (etapa 5): substituicao de fatias por celula, SOMENTE em memoria ----

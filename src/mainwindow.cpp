@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "objectstabselector.h"
+#include <QToolButton>
 #include <QTabWidget>
 #include <QTabBar>
 #include <QGraphicsView>
@@ -1513,8 +1514,10 @@ void MainWindow::updateRpgMapListUi() {
         list->setSizePolicy(this->normalMapListPolicy);
         ui->splitter_main->replaceWidget(ui->splitter_main->indexOf(this->rpgMapColumn), list);
         list->setVisible(!this->inHomeMode);
+        for (int layer = 0; layer < 3; layer++) Layout::setLayerHidden(layer, false);
         delete this->rpgMapColumn;
         this->rpgMapColumn = nullptr;
+        if (this->editor) this->editor->updateMapLayerVisibility();
         this->rpgMapListButton = nullptr;
         return;
     }
@@ -1540,12 +1543,46 @@ void MainWindow::updateRpgMapListUi() {
     freeArea->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Ignored);
     splitter->addWidget(freeArea);
 
-    // Aba "Objetos": imagem parecida com a do tileset, 8 células de largura por
-    // 9 visíveis (rola até 16), células 16x16 ampliadas 2x.
+    // Botões de camada (1 = baixo, 2 = meio, 3 = topo). Só um por vez; clicar de novo
+    // no botão ativo desmarca e mostra o mapa inteiro. Só afeta a tela, não os arquivos.
     auto freeLayout = new QVBoxLayout(freeArea);
     freeLayout->setContentsMargins(0, 0, 0, 0);
-    auto objectsTabs = new QTabWidget(freeArea);
-    auto objectsPage = new QWidget;
+    auto layerRow = new QHBoxLayout;
+    layerRow->setContentsMargins(4, 4, 4, 4);
+    QList<QToolButton*> layerButtons;
+    const QStringList layerNames = { tr("camada 1 (baixo)"), tr("camada 2 (meio)"), tr("camada 3 (topo)") };
+    for (int i = 0; i < 3; i++) {
+        auto btn = new QToolButton(freeArea);
+        btn->setCheckable(true);
+        btn->setIcon(QIcon(QString(":/icons/layer_%1.png").arg(i + 1)));
+        btn->setIconSize(QSize(20, 20));
+        btn->setAutoRaise(false);
+        btn->setToolTip(tr("Mostrar somente a %1. Clique de novo para mostrar tudo.").arg(layerNames.at(i)));
+        layerButtons.append(btn);
+        layerRow->addWidget(btn);
+    }
+    layerRow->addStretch(1);
+    freeLayout->addLayout(layerRow);
+    for (int i = 0; i < layerButtons.length(); i++) {
+        connect(layerButtons.at(i), &QToolButton::toggled, this, [this, layerButtons, i](bool checked) {
+            if (checked) {
+                // Só um por vez: desmarca os outros sem disparar o evento deles.
+                for (auto other : layerButtons) {
+                    if (other != layerButtons.at(i) && other->isChecked()) {
+                        const QSignalBlocker blocker(other);
+                        other->setChecked(false);
+                    }
+                }
+            }
+            for (int layer = 0; layer < 3; layer++)
+                Layout::setLayerHidden(layer, checked && layer != i);
+            if (this->editor) this->editor->updateMapLayerVisibility();
+        });
+    }
+
+    // Área de objetos (sem o título de aba): imagem parecida com a do tileset, 8 células
+    // de largura por 9 visíveis (rola até 16), células 16x16 ampliadas 2x.
+    auto objectsPage = new QWidget(freeArea);
     auto pageLayout = new QVBoxLayout(objectsPage);
     pageLayout->setContentsMargins(0, 0, 0, 0);
     auto scene = new QGraphicsScene(objectsPage);
@@ -1561,9 +1598,8 @@ void MainWindow::updateRpgMapListUi() {
     const int frame = view->frameWidth() * 2;
     const int cell = ObjectsTabSelector::CellSize * zoom;
     view->setFixedWidth(ObjectsTabSelector::Columns * cell + view->verticalScrollBar()->sizeHint().width() + frame);
-    // A altura acompanha o espaço livre da coluna (até onde a lista de mapas
-    // começa; se a lista diminui ou é ocultada, a área cresce junto), mas nunca
-    // passa das linhas que existem de verdade no seletor.
+    // A altura acompanha o espaço livre da coluna, mas nunca passa das linhas
+    // que existem de verdade no seletor.
     const int maxViewHeight = ObjectsTabSelector::Rows * cell + frame;
     view->setMinimumHeight(cell * 3);
     view->setMaximumHeight(maxViewHeight);
@@ -1571,11 +1607,11 @@ void MainWindow::updateRpgMapListUi() {
     pageLayout->addWidget(view);
     // O QGraphicsView começa centralizado; queremos começar pelo topo.
     QTimer::singleShot(0, view, [view] { view->verticalScrollBar()->setValue(0); });
-    objectsTabs->addTab(objectsPage, "Objetos");
-    objectsTabs->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Expanding);
-    objectsTabs->setMaximumHeight(maxViewHeight + objectsTabs->tabBar()->sizeHint().height() + 16);
+    objectsPage->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Expanding);
+    objectsPage->setMaximumHeight(maxViewHeight + 16);
     // Só alinhamento horizontal: na vertical o widget ocupa todo o espaço livre.
-    freeLayout->addWidget(objectsTabs, 1, Qt::AlignLeft);
+    freeLayout->addWidget(objectsPage, 1, Qt::AlignLeft);
+
     list->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Ignored);
     splitter->addWidget(list);
     splitter->setStretchFactor(0, 3);
