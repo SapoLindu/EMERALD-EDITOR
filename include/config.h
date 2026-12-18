@@ -308,6 +308,7 @@ public:
         this->usePoryScript = false;
         this->tripleLayerMetatilesEnabled = false;
         this->objectModeEnabled = false;
+        this->rpgMakerUiEnabled = false;
         this->defaultMetatileId = 1;
         this->defaultElevation = 3;
         this->defaultCollision = 0;
@@ -383,8 +384,10 @@ public:
     bool createMapTextFileEnabled;
     bool tripleLayerMetatilesEnabled;
     bool objectModeEnabled;
-    // O Modo Objetos só vale com Triple Layer ativo.
-    bool isObjectModeActive() const { return this->objectModeEnabled && this->tripleLayerMetatilesEnabled; }
+    bool rpgMakerUiEnabled;
+    // Modo Objetos desativado por enquanto. Para reativar, devolver:
+    //     this->objectModeEnabled && this->tripleLayerMetatilesEnabled
+    bool isObjectModeActive() const { return false; }
     uint16_t defaultMetatileId;
     uint16_t defaultElevation;
     uint16_t defaultCollision;

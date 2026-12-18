@@ -24,6 +24,7 @@ ProjectSettingsEditor::ProjectSettingsEditor(QWidget *parent, Project *project) 
     baseDir(projectConfig.projectDir() + "/")
 {
     ui->setupUi(this);
+    ui->checkBox_EnableObjectMode->setVisible(false); // Modo Objetos oculto por enquanto
     setAttribute(Qt::WA_DeleteOnClose);
     this->initUi();
     this->createProjectPathsTable();
@@ -480,6 +481,7 @@ void ProjectSettingsEditor::refresh() {
     ui->checkBox_EnableTripleLayerMetatiles->setChecked(projectConfig.tripleLayerMetatilesEnabled);
     ui->checkBox_EnableObjectMode->setChecked(projectConfig.objectModeEnabled);
     this->updateObjectModeState();
+    ui->checkBox_EnableRpgMakerUi->setChecked(projectConfig.rpgMakerUiEnabled);
     ui->checkBox_EnableRequiresItemfinder->setChecked(projectConfig.hiddenItemRequiresItemfinderEnabled);
     ui->checkBox_EnableQuantity->setChecked(projectConfig.hiddenItemQuantityEnabled);
     ui->checkBox_EnableCloneObjects->setChecked(projectConfig.eventCloneObjectEnabled);
@@ -584,6 +586,7 @@ void ProjectSettingsEditor::save() {
     projectConfig.createMapTextFileEnabled = ui->checkBox_CreateTextFile->isChecked();
     projectConfig.tripleLayerMetatilesEnabled = ui->checkBox_EnableTripleLayerMetatiles->isChecked();
     projectConfig.objectModeEnabled = ui->checkBox_EnableObjectMode->isChecked();
+    projectConfig.rpgMakerUiEnabled = ui->checkBox_EnableRpgMakerUi->isChecked();
     projectConfig.hiddenItemRequiresItemfinderEnabled = ui->checkBox_EnableRequiresItemfinder->isChecked();
     projectConfig.hiddenItemQuantityEnabled = ui->checkBox_EnableQuantity->isChecked();
     projectConfig.eventCloneObjectEnabled = ui->checkBox_EnableCloneObjects->isChecked();

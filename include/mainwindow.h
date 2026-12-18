@@ -45,6 +45,7 @@
 
 namespace Ui {
 class MainWindow;
+class QPushButton;
 }
 
 class MainWindow : public QMainWindow
@@ -381,6 +382,12 @@ private:
     bool userSetMap(const QString &mapName);
     void redrawMapScene();
     void updateObjectLayersUi();
+    // UI RPG Maker: lista de mapas na parte de baixo da coluna esquerda.
+    void updateRpgMapListUi();
+    QWidget *rpgMapColumn = nullptr;
+    QPushButton *rpgMapListButton = nullptr;
+    bool rpgMapListHidden = false;
+    QSizePolicy normalMapListPolicy;
     void refreshMapScene();
     void refreshMetatileViews();
     void refreshCollisionSelector();

@@ -114,6 +114,7 @@ SOURCES += src/core/advancemapparser.cpp \
     src/ui/mapheaderform.cpp \
     src/ui/metatilelayersitem.cpp \
     src/ui/metatileselector.cpp \
+    src/ui/objectstabselector.cpp \
     src/ui/movablerect.cpp \
     src/ui/movementpermissionsselector.cpp \
     src/ui/newdefinedialog.cpp \
@@ -247,6 +248,7 @@ HEADERS  += include/core/advancemapparser.h \
     include/ui/colorinputwidget.h \
     include/ui/metatilelayersitem.h \
     include/ui/metatileselector.h \
+    include/ui/objectstabselector.h \
     include/ui/movablerect.h \
     include/ui/movementpermissionsselector.h \
     include/ui/newdefinedialog.h \

@@ -1,4 +1,11 @@
 #include "mainwindow.h"
+#include "objectstabselector.h"
+#include <QTabWidget>
+#include <QGraphicsView>
+#include <QGraphicsScene>
+#include <QScrollBar>
+#include <QTimer>
+#include <QVBoxLayout>
 #include "ui/moveseditor.h"
 #include <memory>
 #include "ui_mainwindow.h"
@@ -417,6 +424,7 @@ void MainWindow::initExtraSignals() {
     {
         QAction *objectsAction = new QAction(tr("Objetos (fatias das camadas)..."), this);
         ui->menuTools->insertAction(ui->actionTileset_Editor, objectsAction);
+        objectsAction->setVisible(false); // Modo Objetos oculto por enquanto
         connect(objectsAction, &QAction::triggered, this, &MainWindow::openObjectEditor);
     }
     connect(ui->checkBox_smartPaths, &QCheckBox::toggled, this, &MainWindow::setSmartPathsEnabled);
@@ -996,7 +1004,9 @@ bool MainWindow::isProjectOpen() {
 void MainWindow::setHomeMode(bool on) {
     if (this->inHomeMode == on) return;
     this->inHomeMode = on;
-    ui->mapListContainer->setVisible(!on);
+    ui->mapListContainer->setVisible(!on && !(this->rpgMapColumn && this->rpgMapListHidden));
+    if (this->rpgMapColumn)
+        this->rpgMapColumn->setVisible(!on);
     ui->mainTabBar->setVisible(!on);
     const QList<QMenu *> hideInHome = {ui->menuEdit, ui->menuView, ui->menuTools, ui->menuHelp};
     for (QMenu *m : hideInHome)
@@ -1473,6 +1483,87 @@ void MainWindow::updateObjectLayersUi() {
     }
 }
 
+// Com a opção "UI RPG Maker", a lista de mapas ocupa os 25% de baixo da coluna
+// esquerda, deixando a área de cima livre. Sem a opção, volta ao layout normal.
+void MainWindow::updateRpgMapListUi() {
+    const bool active = projectConfig.rpgMakerUiEnabled;
+    if (active == (this->rpgMapColumn != nullptr))
+        return;
+
+    QWidget *list = ui->mapListContainer;
+    if (!active) {
+        list->setSizePolicy(this->normalMapListPolicy);
+        ui->splitter_main->replaceWidget(ui->splitter_main->indexOf(this->rpgMapColumn), list);
+        list->setVisible(!this->inHomeMode);
+        delete this->rpgMapColumn;
+        this->rpgMapColumn = nullptr;
+        this->rpgMapListButton = nullptr;
+        return;
+    }
+
+    this->normalMapListPolicy = list->sizePolicy();
+    auto column = new QWidget;
+    column->setSizePolicy(this->normalMapListPolicy);
+    column->setMinimumWidth(list->minimumWidth());
+    ui->splitter_main->replaceWidget(ui->splitter_main->indexOf(list), column);
+
+    auto layout = new QVBoxLayout(column);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    // Área livre (75%) e lista de mapas (25%). "Ignored" faz valer só a proporção.
+    auto freeArea = new QWidget(column);
+    freeArea->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Ignored);
+    layout->addWidget(freeArea, 3);
+
+    // Aba "Objetos": imagem parecida com a do tileset, 8 células de largura por
+    // 9 visíveis (rola até 16), células 16x16 ampliadas 2x.
+    auto freeLayout = new QVBoxLayout(freeArea);
+    freeLayout->setContentsMargins(0, 0, 0, 0);
+    auto objectsTabs = new QTabWidget(freeArea);
+    auto objectsPage = new QWidget;
+    auto pageLayout = new QVBoxLayout(objectsPage);
+    pageLayout->setContentsMargins(0, 0, 0, 0);
+    auto scene = new QGraphicsScene(objectsPage);
+    auto selector = new ObjectsTabSelector;
+    scene->addItem(selector);
+    scene->setSceneRect(selector->boundingRect());
+    auto view = new QGraphicsView(scene, objectsPage);
+    const int zoom = 2;
+    view->scale(zoom, zoom);
+    view->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    const int frame = view->frameWidth() * 2;
+    const int cell = ObjectsTabSelector::CellSize * zoom;
+    view->setFixedWidth(ObjectsTabSelector::Columns * cell + view->verticalScrollBar()->sizeHint().width() + frame);
+    view->setMinimumHeight(cell * 3);
+    view->setMaximumHeight(ObjectsTabSelector::VisibleRows * cell + frame);
+    view->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+    pageLayout->addWidget(view);
+    // O QGraphicsView começa centralizado; queremos começar pelo topo.
+    QTimer::singleShot(0, view, [view] { view->verticalScrollBar()->setValue(0); });
+    objectsTabs->addTab(objectsPage, "Objetos");
+    objectsTabs->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+    freeLayout->addWidget(objectsTabs, 0, Qt::AlignTop | Qt::AlignLeft);
+    freeLayout->addStretch(1);
+    list->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Ignored);
+    layout->addWidget(list, 1);
+
+    auto button = new QPushButton(column);
+    button->setText(this->rpgMapListHidden ? "Mostrar mapas" : "Ocultar mapas");
+    connect(button, &QPushButton::clicked, this, [this, button] {
+        this->rpgMapListHidden = !this->rpgMapListHidden;
+        ui->mapListContainer->setVisible(!this->rpgMapListHidden);
+        button->setText(this->rpgMapListHidden ? "Mostrar mapas" : "Ocultar mapas");
+    });
+    layout->addWidget(button);
+
+    this->rpgMapColumn = column;
+    this->rpgMapListButton = button;
+    list->setVisible(!this->inHomeMode && !this->rpgMapListHidden);
+    column->setVisible(!this->inHomeMode);
+}
+
 void MainWindow::refreshMapScene() {
     if (this->objectEditor) this->objectEditor->onLayoutChanged();
     updateObjectLayersUi();
@@ -1620,6 +1711,7 @@ bool MainWindow::setProjectUI() {
     Project *project = editor->project;
 
     this->mapHeaderForm->setProject(project);
+    updateRpgMapListUi();
 
     // Set up project comboboxes
     const QSignalBlocker b_PrimaryTileset(ui->comboBox_PrimaryTileset);
