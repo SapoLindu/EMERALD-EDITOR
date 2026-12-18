@@ -14,6 +14,7 @@
 
 class NoScrollComboBox;
 class Layout;
+class ObjectsTabSelector;
 
 namespace Ui {
 class TilesetEditor;
@@ -54,7 +55,9 @@ class TilesetEditor : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit TilesetEditor(Project *project, Layout *layout, QWidget *parent = nullptr);
+    // objectsModeEnabled: janela "Objects Editor" (mesma UI do Tileset Editor, mas a imagem dos
+    // metatiles e trocada pela imagem de objetos). So interface por enquanto.
+    explicit TilesetEditor(Project *project, Layout *layout, QWidget *parent = nullptr, bool objectsModeEnabled = false);
     ~TilesetEditor();
     void update(Layout *layout, QString primaryTilsetLabel, QString secondaryTilesetLabel);
     void updateLayout(Layout *layout);
@@ -109,6 +112,7 @@ protected:
 private:
     void initAttributesUi();
     void initMetatileSelector();
+    void initObjectsView();
     void initTileSelector();
     void initSelectedTileItem();
     void initMetatileLayersItem();
@@ -181,6 +185,8 @@ private:
     MetatileImageExporter::Settings *metatileImageExportSettings = nullptr;
     QList<QPair<uint16_t,uint16_t>> metatileIdSwaps;
     int numLayerViewRows;
+    bool objectsMode = false;
+    ObjectsTabSelector *objectsSelector = nullptr;
 
     bool save();
 

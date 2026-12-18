@@ -12,11 +12,12 @@
 #include "eventfilters.h"
 #include "utility.h"
 #include "message.h"
+#include "objectstabselector.h"
 #include <QDialogButtonBox>
 #include <QCloseEvent>
 #include <QImageReader>
 
-TilesetEditor::TilesetEditor(Project *project, Layout *layout, QWidget *parent) :
+TilesetEditor::TilesetEditor(Project *project, Layout *layout, QWidget *parent, bool objectsModeEnabled) :
     QMainWindow(parent),
     ui(new Ui::TilesetEditor),
     project(project),
@@ -25,6 +26,7 @@ TilesetEditor::TilesetEditor(Project *project, Layout *layout, QWidget *parent) 
 {
     setAttribute(Qt::WA_DeleteOnClose);
     ui->setupUi(this);
+    this->objectsMode = objectsModeEnabled;
 
     ui->spinBox_paletteSelector->setRange(0, Project::getNumPalettesTotal() - 1);
 
@@ -69,13 +71,14 @@ TilesetEditor::TilesetEditor(Project *project, Layout *layout, QWidget *parent) 
 
     initAttributesUi();
     initMetatileSelector();
+    if (this->objectsMode) initObjectsView();
     initMetatileLayersItem();
     initTileSelector();
     initSelectedTileItem();
     initShortcuts();
     setMetatileLayerOrientation(porymapConfig.tilesetEditorLayerOrientation);
     this->metatileSelector->select(0);
-    restoreWindowState();
+    if (!this->objectsMode) restoreWindowState(); // o Objects Editor nao mexe na geometria salva do Tileset Editor
 }
 
 TilesetEditor::~TilesetEditor()
@@ -223,6 +226,58 @@ void TilesetEditor::initMetatileSelector()
     this->ui->graphicsView_Metatiles->setScene(scene);
     this->ui->graphicsView_Metatiles->setResizeAnchor(QGraphicsView::AnchorViewCenter);
     this->ui->horizontalSlider_MetatilesZoom->setValue(porymapConfig.tilesetEditorMetatilesZoom);
+}
+
+// Objects Editor: no lugar da imagem dos metatiles entra a imagem de objetos (a mesma da
+// coluna esquerda da "UI RPG Maker"). Os tiles ao lado e o Properties continuam iguais.
+namespace {
+// Vista sem barras que sempre ajusta a imagem inteira ao espaco disponivel (escala grande).
+class FitGraphicsView : public QGraphicsView {
+public:
+    using QGraphicsView::QGraphicsView;
+protected:
+    void resizeEvent(QResizeEvent *e) override {
+        QGraphicsView::resizeEvent(e);
+        fit();
+    }
+    void showEvent(QShowEvent *e) override {
+        QGraphicsView::showEvent(e);
+        fit();
+    }
+private:
+    void fit() {
+        if (scene()) fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+    }
+};
+}
+
+void TilesetEditor::initObjectsView() {
+    setWindowTitle(QStringLiteral("Objects Editor"));
+    resize(1400, 820);
+
+    // Mais colunas que o tileset: a imagem cobre toda a largura do painel esquerdo.
+    this->objectsSelector = new ObjectsTabSelector(16, 16);
+    auto scene = new QGraphicsScene(this);
+    scene->addItem(this->objectsSelector);
+    scene->setSceneRect(this->objectsSelector->boundingRect());
+
+    auto view = new FitGraphicsView(scene, this->ui->frame_Metatiles);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setFrameShape(QFrame::NoFrame);
+    view->setAlignment(Qt::AlignCenter);
+    view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+
+    // Sem rolagem e sem zoom: o canvas ocupa o lugar da area de metatiles.
+    this->ui->scrollArea_Metatiles->hide();
+    this->ui->horizontalSlider_MetatilesZoom->hide();
+    this->ui->frame_Metatiles->layout()->addWidget(view);
+    this->ui->frame_Metatiles->setMinimumWidth(320);
+
+    // O painel de objetos fica com a maior parte da largura.
+    this->ui->splitter->setStretchFactor(0, 3);
+    this->ui->splitter->setStretchFactor(1, 2);
+    this->ui->splitter->setSizes({800, 600});
 }
 
 void TilesetEditor::setMetatileLayerOrientation(Qt::Orientation orientation) {
@@ -863,11 +918,13 @@ void TilesetEditor::closeEvent(QCloseEvent *event)
 
     if (event->isAccepted()) {
         if (this->paletteEditor) this->paletteEditor->close();
-        porymapConfig.setTilesetEditorGeometry(
-            this->saveGeometry(),
-            this->saveState(),
-            this->ui->splitter->saveState()
-        );
+        if (!this->objectsMode) {
+            porymapConfig.setTilesetEditorGeometry(
+                this->saveGeometry(),
+                this->saveState(),
+                this->ui->splitter->saveState()
+            );
+        }
     }
 }
 
@@ -1283,6 +1340,7 @@ void TilesetEditor::on_horizontalSlider_MetatilesZoom_valueChanged(int value) {
 }
 
 void TilesetEditor::redrawMetatileSelector() {
+    if (this->objectsMode) return; // o Objects Editor usa o canvas proprio (initObjectsView)
     QSize size(this->metatileSelector->pixmap().width(), this->metatileSelector->pixmap().height());
     this->ui->graphicsView_Metatiles->setSceneRect(0, 0, size.width(), size.height());
 

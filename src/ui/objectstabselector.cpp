@@ -1,15 +1,15 @@
 #include "objectstabselector.h"
 #include <QPainter>
 
-ObjectsTabSelector::ObjectsTabSelector()
-    : SelectablePixmapItem(CellSize, CellSize)
+ObjectsTabSelector::ObjectsTabSelector(int numColumns, int numRows)
+    : SelectablePixmapItem(CellSize, CellSize), numColumns(numColumns), numRows(numRows)
 {
     // Fundo: ladrilho preto e branco (quadrados de 8x8, contínuo entre as células).
-    this->basePixmap = QPixmap(Columns * CellSize, Rows * CellSize);
+    this->basePixmap = QPixmap(numColumns * CellSize, numRows * CellSize);
     QPainter painter(&this->basePixmap);
     const int sq = CellSize / 2;
-    for (int y = 0; y < Rows * 2; y++) {
-        for (int x = 0; x < Columns * 2; x++) {
+    for (int y = 0; y < numRows * 2; y++) {
+        for (int x = 0; x < numColumns * 2; x++) {
             painter.fillRect(x * sq, y * sq, sq, sq, ((x + y) % 2) ? Qt::black : Qt::white);
         }
     }

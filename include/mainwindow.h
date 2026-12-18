@@ -319,6 +319,9 @@ signals:
 private:
     QLabel *label_MapRulerStatus = nullptr;
     QPointer<TilesetEditor> tilesetEditor = nullptr;
+    QPointer<TilesetEditor> objectsEditorWindow = nullptr; // Tools > Objects Editor
+    void openObjectsEditorWindow();
+    QAction *objectsEditorAction = nullptr;
     QPointer<ObjectEditor> objectEditor = nullptr;
     void openObjectEditor();
     QPointer<RegionMapEditor> regionMapEditor = nullptr;

@@ -431,6 +431,13 @@ void MainWindow::initExtraSignals() {
         objectsAction->setVisible(false); // Modo Objetos oculto por enquanto
         connect(objectsAction, &QAction::triggered, this, &MainWindow::openObjectEditor);
     }
+    // Tools > Objects Editor: igual ao Tileset Editor, mas com a imagem de objetos no lugar dos metatiles
+    {
+        this->objectsEditorAction = new QAction(tr("Objects Editor"), this);
+        this->objectsEditorAction->setVisible(projectConfig.rpgMakerUiEnabled);
+        ui->menuTools->insertAction(ui->actionRegion_Map_Editor, this->objectsEditorAction);
+        connect(objectsEditorAction, &QAction::triggered, this, &MainWindow::openObjectsEditorWindow);
+    }
     connect(ui->checkBox_smartPaths, &QCheckBox::toggled, this, &MainWindow::setSmartPathsEnabled);
     connect(ui->checkBox_ToggleBorder, &QCheckBox::toggled, this, &MainWindow::setBorderVisibility);
 
@@ -1506,6 +1513,11 @@ protected:
 // esquerda, deixando a área de cima livre. Sem a opção, volta ao layout normal.
 void MainWindow::updateRpgMapListUi() {
     const bool active = projectConfig.rpgMakerUiEnabled;
+    // Tools > Objects Editor so existe com a opcao "UI RPG Maker" ativa.
+    if (this->objectsEditorAction)
+        this->objectsEditorAction->setVisible(active);
+    if (!active && this->objectsEditorWindow)
+        this->objectsEditorWindow->close();
     if (active == (this->rpgMapColumn != nullptr))
         return;
 
@@ -2199,6 +2211,13 @@ void MainWindow::on_actionNew_Tileset_triggered() {
 }
 
 void MainWindow::updateTilesetEditor() {
+    if (this->objectsEditorWindow) {
+        this->objectsEditorWindow->update(
+            this->editor->layout,
+            editor->ui->comboBox_PrimaryTileset->currentText(),
+            editor->ui->comboBox_SecondaryTileset->currentText()
+        );
+    }
     if (this->tilesetEditor) {
         this->tilesetEditor->update(
             this->editor->layout,
@@ -3343,6 +3362,14 @@ void MainWindow::on_actionTileset_Editor_triggered()
 void MainWindow::initTilesetEditor() {
     this->tilesetEditor = new TilesetEditor(this->editor->project, this->editor->layout, this);
     connect(this->tilesetEditor, &TilesetEditor::tilesetsSaved, this, &MainWindow::onTilesetsSaved);
+}
+
+void MainWindow::openObjectsEditorWindow() {
+    if (!this->objectsEditorWindow) {
+        this->objectsEditorWindow = new TilesetEditor(this->editor->project, this->editor->layout, this, true);
+        connect(this->objectsEditorWindow, &TilesetEditor::tilesetsSaved, this, &MainWindow::onTilesetsSaved);
+    }
+    Util::show(this->objectsEditorWindow);
 }
 
 void MainWindow::openObjectEditor() {

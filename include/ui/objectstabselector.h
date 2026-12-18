@@ -13,7 +13,7 @@ public:
     static constexpr int Rows = 16;        // altura total (a janela mostra 9)
     static constexpr int VisibleRows = 9;
 
-    ObjectsTabSelector();
+    explicit ObjectsTabSelector(int numColumns = Columns, int numRows = Rows);
     void draw() override;
 
 protected:
@@ -21,6 +21,8 @@ protected:
 
 private:
     QPixmap basePixmap;
+    int numColumns;
+    int numRows;
 };
 
 #endif // OBJECTSTABSELECTOR_H
