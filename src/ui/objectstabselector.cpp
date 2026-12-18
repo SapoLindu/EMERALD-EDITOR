@@ -24,8 +24,8 @@ void ObjectsTabSelector::draw() {
     drawSelection();
 }
 
-// Igual ao seletor do tileset, mas com um preenchimento azul translúcido e um
-// contorno amarelo, porque o contorno preto/branco some no fundo xadrez.
+// Igual ao seletor do tileset, mas com um contorno amarelo (sem preenchimento),
+// porque o contorno preto/branco some no fundo xadrez.
 void ObjectsTabSelector::drawSelectionRect(const QPoint &origin, const QSize &dimensions, Qt::PenStyle style) {
     SelectablePixmapItem::drawSelectionRect(origin, dimensions, style);
 
@@ -34,7 +34,6 @@ void ObjectsTabSelector::drawSelectionRect(const QPoint &origin, const QSize &di
     if (!rect.intersects(pixmap.rect()))
         return;
     QPainter painter(&pixmap);
-    painter.fillRect(rect, QColor(0, 120, 255, 90));
     painter.setPen(QColor(255, 210, 0));
     painter.drawRect(rect - QMargins(0, 0, 1, 1));
     painter.end();

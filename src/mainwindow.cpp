@@ -1,11 +1,14 @@
 #include "mainwindow.h"
 #include "objectstabselector.h"
 #include <QTabWidget>
+#include <QTabBar>
 #include <QGraphicsView>
 #include <QGraphicsScene>
 #include <QScrollBar>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QSplitter>
+#include <functional>
 #include "ui/moveseditor.h"
 #include <memory>
 #include "ui_mainwindow.h"
@@ -1483,6 +1486,21 @@ void MainWindow::updateObjectLayersUi() {
     }
 }
 
+namespace {
+// Divisória vertical da coluna "UI RPG Maker": avisa quando muda de tamanho para
+// o limite de altura da área de objetos ser recalculado.
+class RpgColumnSplitter : public QSplitter {
+public:
+    explicit RpgColumnSplitter(QWidget *parent) : QSplitter(Qt::Vertical, parent) {}
+    std::function<void()> onResize;
+protected:
+    void resizeEvent(QResizeEvent *event) override {
+        QSplitter::resizeEvent(event);
+        if (onResize) onResize();
+    }
+};
+}
+
 // Com a opção "UI RPG Maker", a lista de mapas ocupa os 25% de baixo da coluna
 // esquerda, deixando a área de cima livre. Sem a opção, volta ao layout normal.
 void MainWindow::updateRpgMapListUi() {
@@ -1510,10 +1528,17 @@ void MainWindow::updateRpgMapListUi() {
     auto layout = new QVBoxLayout(column);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    // Área livre (75%) e lista de mapas (25%). "Ignored" faz valer só a proporção.
-    auto freeArea = new QWidget(column);
+    // Área livre (75%) e lista de mapas (25%) separadas por uma barra arrastável.
+    // A barra só deixa a lista de mapas crescer (e a área de objetos encolher):
+    // a lista nunca fica menor que os 25% iniciais. Para sumir com ela, o botão.
+    auto splitter = new RpgColumnSplitter(column);
+    splitter->setChildrenCollapsible(false);
+    splitter->setHandleWidth(6);
+    layout->addWidget(splitter, 1);
+
+    auto freeArea = new QWidget(splitter);
     freeArea->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Ignored);
-    layout->addWidget(freeArea, 3);
+    splitter->addWidget(freeArea);
 
     // Aba "Objetos": imagem parecida com a do tileset, 8 células de largura por
     // 9 visíveis (rola até 16), células 16x16 ampliadas 2x.
@@ -1536,25 +1561,50 @@ void MainWindow::updateRpgMapListUi() {
     const int frame = view->frameWidth() * 2;
     const int cell = ObjectsTabSelector::CellSize * zoom;
     view->setFixedWidth(ObjectsTabSelector::Columns * cell + view->verticalScrollBar()->sizeHint().width() + frame);
+    // A altura acompanha o espaço livre da coluna (até onde a lista de mapas
+    // começa; se a lista diminui ou é ocultada, a área cresce junto), mas nunca
+    // passa das linhas que existem de verdade no seletor.
+    const int maxViewHeight = ObjectsTabSelector::Rows * cell + frame;
     view->setMinimumHeight(cell * 3);
-    view->setMaximumHeight(ObjectsTabSelector::VisibleRows * cell + frame);
-    view->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+    view->setMaximumHeight(maxViewHeight);
+    view->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
     pageLayout->addWidget(view);
     // O QGraphicsView começa centralizado; queremos começar pelo topo.
     QTimer::singleShot(0, view, [view] { view->verticalScrollBar()->setValue(0); });
     objectsTabs->addTab(objectsPage, "Objetos");
-    objectsTabs->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-    freeLayout->addWidget(objectsTabs, 0, Qt::AlignTop | Qt::AlignLeft);
-    freeLayout->addStretch(1);
+    objectsTabs->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Expanding);
+    objectsTabs->setMaximumHeight(maxViewHeight + objectsTabs->tabBar()->sizeHint().height() + 16);
+    // Só alinhamento horizontal: na vertical o widget ocupa todo o espaço livre.
+    freeLayout->addWidget(objectsTabs, 1, Qt::AlignLeft);
     list->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Ignored);
-    layout->addWidget(list, 1);
+    splitter->addWidget(list);
+    splitter->setStretchFactor(0, 3);
+    splitter->setStretchFactor(1, 1);
+
+    // Limite da barra: a área de objetos ocupa no máximo 75% (menos a barra), ou
+    // seja, a lista de mapas tem no mínimo 25%. Com a lista oculta, sem limite.
+    auto applyCap = [this, splitter, freeArea] {
+        if (this->rpgMapListHidden) {
+            freeArea->setMaximumHeight(QWIDGETSIZE_MAX);
+        } else {
+            freeArea->setMaximumHeight(qMax(0, splitter->height() * 3 / 4 - splitter->handleWidth()));
+        }
+    };
+    splitter->onResize = applyCap;
+    // Posição inicial da barra (75% / 25%), depois que o layout tiver tamanho.
+    QTimer::singleShot(0, splitter, [splitter, applyCap] {
+        applyCap();
+        const int h = splitter->height();
+        splitter->setSizes({h * 3 / 4, h / 4});
+    });
 
     auto button = new QPushButton(column);
     button->setText(this->rpgMapListHidden ? "Mostrar mapas" : "Ocultar mapas");
-    connect(button, &QPushButton::clicked, this, [this, button] {
+    connect(button, &QPushButton::clicked, this, [this, button, applyCap] {
         this->rpgMapListHidden = !this->rpgMapListHidden;
         ui->mapListContainer->setVisible(!this->rpgMapListHidden);
         button->setText(this->rpgMapListHidden ? "Mostrar mapas" : "Ocultar mapas");
+        applyCap();
     });
     layout->addWidget(button);
 
