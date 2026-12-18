@@ -34,8 +34,19 @@ void ObjectsTabSelector::setRows(int rows) {
     select(0, 0);
 }
 
+void ObjectsTabSelector::setOverlay(const QImage &image) {
+    this->overlay = image;
+    draw();
+}
+
 void ObjectsTabSelector::draw() {
-    setPixmap(this->basePixmap);
+    QPixmap pm = this->basePixmap;
+    if (!this->overlay.isNull()) {
+        QPainter p(&pm);
+        p.drawImage(0, 0, this->overlay);
+        p.end();
+    }
+    setPixmap(pm);
     drawSelection();
 }
 

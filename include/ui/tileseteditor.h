@@ -8,6 +8,7 @@
 #include "history.h"
 #include "paletteeditor.h"
 #include "tileseteditormetatileselector.h"
+#include <vector>
 #include "tileseteditortileselector.h"
 #include "metatilelayersitem.h"
 #include "metatileimageexporter.h"
@@ -192,12 +193,26 @@ private:
     QGraphicsView *objectsView = nullptr;
     void applyObjectsRows();
     void changeObjectsImageSize();
+    // Objects Editor: dados proprios (nao mexem no tileset). 1 Metatile de 4 tiles por celula 16x16.
+    std::vector<Metatile> objectCells;
+    QImage objectsImg;
+    int selectedObjectCell = 0;
+    QString objectsImageDir() const;
+    void initObjectsData();
+    void resizeObjectCells();
+    void loadObjectsData();
+    bool saveObjectsData();
+    void paintObjectCell(int idx);
+    void renderObjectsImage();
+    void onObjectCellSelected(const QPoint &pos, const QSize &size);
+    void onObjectCellEdited();
 
     bool save();
 
 signals:
     void tilesetsSaved(QString, QString);
     void objectsImageRowsChanged();
+    void objectsImageChanged(const QImage &image); // Objects Editor -> barra lateral do mapa
 };
 
 #endif // TILESETEDITOR_H

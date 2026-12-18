@@ -1678,7 +1678,21 @@ void MainWindow::applyObjectsImageRows() {
     this->rpgObjectsView->verticalScrollBar()->setValue(0);
 }
 
+// Barra lateral: mostra por cima do xadrez a imagem desenhada no Objects Editor.
+void MainWindow::setObjectsSidebarImage(const QImage &image) {
+    if (this->rpgObjectsSelector) this->rpgObjectsSelector->setOverlay(image);
+}
+
+// Carrega graphics/objects_image/objects.png (gravado pelo Objects Editor) na barra lateral.
+void MainWindow::loadObjectsSidebarImage() {
+    if (!this->rpgObjectsSelector || !this->editor || !this->editor->project) return;
+    if (this->objectsEditorWindow) return; // com o editor aberto, ele ja manda a imagem atual
+    QImage img(this->editor->project->root + "/graphics/objects_image/objects.png");
+    if (!img.isNull()) this->rpgObjectsSelector->setOverlay(img.convertToFormat(QImage::Format_ARGB32));
+}
+
 void MainWindow::refreshMapScene() {
+    loadObjectsSidebarImage();
     if (this->objectEditor) this->objectEditor->onLayoutChanged();
     updateObjectLayersUi();
     ui->graphicsView_Map->setScene(editor->scene);
@@ -3385,6 +3399,7 @@ void MainWindow::openObjectsEditorWindow() {
         this->objectsEditorWindow = new TilesetEditor(this->editor->project, this->editor->layout, this, true);
         connect(this->objectsEditorWindow, &TilesetEditor::tilesetsSaved, this, &MainWindow::onTilesetsSaved);
         connect(this->objectsEditorWindow, &TilesetEditor::objectsImageRowsChanged, this, &MainWindow::applyObjectsImageRows);
+        connect(this->objectsEditorWindow, &TilesetEditor::objectsImageChanged, this, &MainWindow::setObjectsSidebarImage);
     }
     Util::show(this->objectsEditorWindow);
 }

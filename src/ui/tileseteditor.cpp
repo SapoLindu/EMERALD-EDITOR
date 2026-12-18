@@ -19,6 +19,12 @@
 #include <QTimer>
 #include <QScrollBar>
 #include <QGraphicsView>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QFile>
+#include <QDir>
+#include <QPainter>
 
 TilesetEditor::TilesetEditor(Project *project, Layout *layout, QWidget *parent, bool objectsModeEnabled) :
     QMainWindow(parent),
@@ -78,6 +84,7 @@ TilesetEditor::TilesetEditor(Project *project, Layout *layout, QWidget *parent, 
     initMetatileLayersItem();
     initTileSelector();
     initSelectedTileItem();
+    if (this->objectsMode) initObjectsData();
     initShortcuts();
     setMetatileLayerOrientation(porymapConfig.tilesetEditorLayerOrientation);
     this->metatileSelector->select(0);
@@ -288,6 +295,8 @@ void TilesetEditor::applyObjectsRows() {
     const int cell = qRound(ObjectsTabSelector::CellSize * 2.5);
     this->objectsView->setMaximumHeight(this->objectsSelector->rows() * cell + this->objectsView->frameWidth() * 2);
     this->objectsView->verticalScrollBar()->setValue(0);
+    resizeObjectCells();
+    renderObjectsImage();
 }
 
 // Objects Editor: cada linha = 8 tiles 16x16. Limite de 9 a 128 linhas.
@@ -322,6 +331,139 @@ void TilesetEditor::changeObjectsImageSize() {
         applyObjectsRows();
         emit objectsImageRowsChanged(); // a barra lateral acompanha
     }
+}
+
+// ================= Objects Editor: imagem de objetos propria =================
+// Cada celula 16x16 = 1 Metatile de 4 tiles (1 layer). Os tiles vem do tile selector, como no Tileset Editor,
+// mas o resultado so vai para a imagem (objects.png + objects.json); o tileset nao e alterado.
+QString TilesetEditor::objectsImageDir() const {
+    return this->project->root + "/graphics/objects_image";
+}
+
+void TilesetEditor::resizeObjectCells() {
+    const size_t want = static_cast<size_t>(ObjectsTabSelector::Columns) * static_cast<size_t>(this->objectsSelector->rows());
+    while (this->objectCells.size() < want) this->objectCells.push_back(Metatile(Metatile::tilesPerLayer()));
+    if (this->objectCells.size() > want) this->objectCells.resize(want);
+    this->selectedObjectCell = qBound(0, this->selectedObjectCell, static_cast<int>(this->objectCells.size()) - 1);
+    this->metatile = &this->objectCells[this->selectedObjectCell]; // o vector pode ter realocado
+    this->metatileLayersItem->setOverrideMetatile(this->metatile);
+    this->metatileLayersItem->draw();
+}
+
+void TilesetEditor::initObjectsData() {
+    resizeObjectCells();
+    loadObjectsData();
+
+    // Atributos, label e copiar/colar editam o metatile do tileset: nao se aplicam a imagem de objetos.
+    for (QWidget *w : { static_cast<QWidget*>(ui->frame_LayerType), static_cast<QWidget*>(ui->frame_MetatileBehavior),
+                        static_cast<QWidget*>(ui->frame_EncounterType), static_cast<QWidget*>(ui->frame_TerrainType),
+                        static_cast<QWidget*>(ui->frame_RawAttributesValue), static_cast<QWidget*>(ui->frame_MetatileLabel) })
+        w->setEnabled(false);
+    ui->actionCut->setEnabled(false);
+    ui->actionCopy->setEnabled(false);
+    ui->actionPaste->setEnabled(false);
+
+    connect(this->objectsSelector, &SelectablePixmapItem::selectionChanged, this, &TilesetEditor::onObjectCellSelected);
+    renderObjectsImage();
+    onObjectCellSelected(QPoint(0, 0), QSize(1, 1));
+}
+
+void TilesetEditor::onObjectCellSelected(const QPoint &pos, const QSize &) {
+    const int idx = pos.y() * ObjectsTabSelector::Columns + pos.x();
+    if (idx < 0 || idx >= static_cast<int>(this->objectCells.size())) return;
+    this->selectedObjectCell = idx;
+    this->metatile = &this->objectCells[idx];
+    this->metatileLayersItem->setOverrideMetatile(this->metatile);
+    this->metatileLayersItem->draw();
+}
+
+void TilesetEditor::onObjectCellEdited() {
+    this->hasUnsavedChanges = true;
+    paintObjectCell(this->selectedObjectCell);
+    this->objectsSelector->setOverlay(this->objectsImg);
+    emit objectsImageChanged(this->objectsImg);
+}
+
+// Redesenha 1 celula na imagem de objetos (fundo transparente).
+void TilesetEditor::paintObjectCell(int idx) {
+    const int cs = ObjectsTabSelector::CellSize;
+    const QSize want(ObjectsTabSelector::Columns * cs, this->objectsSelector->rows() * cs);
+    if (this->objectsImg.size() != want) {
+        this->objectsImg = QImage(want, QImage::Format_ARGB32);
+        this->objectsImg.fill(Qt::transparent);
+    }
+    if (idx < 0 || idx >= static_cast<int>(this->objectCells.size())) return;
+    const int cx = (idx % ObjectsTabSelector::Columns) * cs;
+    const int cy = (idx / ObjectsTabSelector::Columns) * cs;
+    QPainter painter(&this->objectsImg);
+    painter.setCompositionMode(QPainter::CompositionMode_Source);
+    painter.fillRect(cx, cy, cs, cs, Qt::transparent);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+    const Metatile &cell = this->objectCells[idx];
+    for (int i = 0; i < qMin(4, static_cast<int>(cell.tiles.length())); i++) {
+        const Tile tile = cell.tiles.at(i);
+        if (tile.rawValue() == 0) continue; // celula vazia
+        QImage img = getPalettedTileImage(tile.tileId, this->primaryTileset, this->secondaryTileset, tile.palette, true);
+        tile.flip(&img);
+        painter.drawImage(cx + (i % 2) * Tile::pixelWidth(), cy + (i / 2) * Tile::pixelHeight(), img);
+    }
+}
+
+void TilesetEditor::renderObjectsImage() {
+    if (!this->objectsSelector || this->objectCells.empty()) return;
+    this->objectsImg = QImage();
+    paintObjectCell(0); // cria a imagem do tamanho certo
+    for (int i = 1; i < static_cast<int>(this->objectCells.size()); i++) paintObjectCell(i);
+    this->objectsSelector->setOverlay(this->objectsImg);
+    emit objectsImageChanged(this->objectsImg);
+}
+
+void TilesetEditor::loadObjectsData() {
+    QFile f(objectsImageDir() + "/objects.json");
+    if (!f.open(QIODevice::ReadOnly)) return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isObject()) return;
+    const QJsonObject cells = doc.object().value("cells").toObject();
+    for (auto it = cells.begin(); it != cells.end(); ++it) {
+        bool ok = false;
+        const int idx = it.key().toInt(&ok);
+        const QJsonArray arr = it.value().toArray();
+        if (!ok || idx < 0 || idx >= static_cast<int>(this->objectCells.size()) || arr.size() != 4) continue;
+        for (int i = 0; i < 4; i++)
+            this->objectCells[idx].tiles[i] = Tile(static_cast<uint16_t>(arr.at(i).toInt()));
+    }
+}
+
+bool TilesetEditor::saveObjectsData() {
+    const QString dir = objectsImageDir();
+    bool ok = QDir().mkpath(dir);
+    if (ok) {
+        QJsonObject cells;
+        for (size_t i = 0; i < this->objectCells.size(); i++) {
+            QJsonArray arr;
+            bool empty = true;
+            for (int k = 0; k < 4; k++) {
+                const uint16_t raw = this->objectCells[i].tiles.value(k).rawValue();
+                arr.append(static_cast<int>(raw));
+                if (raw) empty = false;
+            }
+            if (!empty) cells.insert(QString::number(i), arr);
+        }
+        QJsonObject root;
+        root.insert("columns", ObjectsTabSelector::Columns);
+        root.insert("rows", this->objectsSelector->rows());
+        root.insert("primary_tileset", this->primaryTileset->name);
+        root.insert("secondary_tileset", this->secondaryTileset->name);
+        root.insert("cells", cells);
+        QFile jf(dir + "/objects.json");
+        ok = jf.open(QIODevice::WriteOnly | QIODevice::Truncate)
+             && jf.write(QJsonDocument(root).toJson(QJsonDocument::Indented)) >= 0;
+        if (ok) { jf.close(); ok = this->objectsImg.save(dir + "/objects.png", "PNG"); }
+    }
+    this->ui->statusbar->showMessage(ok ? QString("Imagem de objetos salva em %1").arg(dir)
+                                        : QString("Falha ao salvar a imagem de objetos em %1").arg(dir), 5000);
+    if (ok) this->hasUnsavedChanges = false;
+    return ok;
 }
 
 void TilesetEditor::setMetatileLayerOrientation(Qt::Orientation orientation) {
@@ -515,6 +657,7 @@ void TilesetEditor::reset() {
 
 void TilesetEditor::refresh() {
     this->metatileLayersItem->setTilesets(this->primaryTileset, this->secondaryTileset);
+    if (this->objectsMode && this->objectsSelector) renderObjectsImage();
     this->tileSelector->setTilesets(this->primaryTileset, this->secondaryTileset);
     this->metatileSelector->setTilesets(this->primaryTileset, this->secondaryTileset);
     this->metatileSelector->select(this->getSelectedMetatileId());
@@ -588,6 +731,7 @@ void TilesetEditor::onHoveredMetatileCleared() {
 }
 
 void TilesetEditor::onSelectedMetatileChanged(uint16_t metatileId) {
+    if (this->objectsMode) return; // Objects Editor: o metatile da aba Properties vem da imagem de objetos
     this->metatile = Tileset::getMetatile(metatileId, this->primaryTileset, this->secondaryTileset);
     if (!this->metatile) return;
 
@@ -672,6 +816,15 @@ void TilesetEditor::paintSelectedLayerTiles(const QPoint &pos, bool paletteOnly)
         return;
     }
 
+    if (this->objectsMode) {
+        // Objects Editor: grava so na imagem de objetos, sem historico e sem tocar no tileset.
+        delete prevMetatile;
+        this->metatileLayersItem->draw();
+        updateLayerTileStatus();
+        this->tileSelector->draw();
+        onObjectCellEdited();
+        return;
+    }
     this->metatileSelector->drawSelectedMetatile();
     this->metatileLayersItem->draw();
     updateLayerTileStatus();
@@ -840,6 +993,7 @@ void TilesetEditor::commitLayerType() {
 }
 
 bool TilesetEditor::save() {
+    if (this->objectsMode) return saveObjectsData(); // Objects Editor grava a imagem, nao o tileset
     // Need this temporary flag to stop selection resetting after saving.
     // This is a workaround; redrawing the map's metatile selector shouldn't emit the same signal as when it's selected.
     this->lockSelection = true;

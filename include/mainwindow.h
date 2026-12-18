@@ -395,6 +395,8 @@ private:
     QPointer<QGraphicsView> rpgObjectsView;
     QPointer<QWidget> rpgObjectsPage;
     void applyObjectsImageRows();
+    void setObjectsSidebarImage(const QImage &image);
+    void loadObjectsSidebarImage();
     QPushButton *rpgMapListButton = nullptr;
     bool rpgMapListHidden = false;
     QSizePolicy normalMapListPolicy;

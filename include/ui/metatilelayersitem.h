@@ -20,6 +20,7 @@ public:
     void draw() override;
     void setTilesets(Tileset*, Tileset*);
     void setMetatileId(uint16_t);
+    void setOverrideMetatile(Metatile *m) { this->overrideMetatile = m; } // Objects Editor: desenha este metatile em vez do do tileset
 
     bool hasCursor() const { return this->cursorCellPos != QPoint(-1,-1); }
     Tile tileUnderCursor() const;
@@ -47,7 +48,8 @@ private:
     QPoint getBoundedPos(const QPointF &);
     void updateSelection();
     bool setCursorCellPos(const QPoint &pos);
-    Metatile* getMetatile() const { return Tileset::getMetatile(this->metatileId, this->primaryTileset, this->secondaryTileset); }
+    Metatile *overrideMetatile = nullptr;
+    Metatile* getMetatile() const { return this->overrideMetatile ? this->overrideMetatile : Tileset::getMetatile(this->metatileId, this->primaryTileset, this->secondaryTileset); }
 signals:
     void tileChanged(const QPoint &pos);
     void paletteChanged(const QPoint &pos);
