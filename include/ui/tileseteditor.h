@@ -161,7 +161,6 @@ private:
     void applyMetatileSwapsToLayouts();
     void rebuildMetatilePropertiesFrame();
     int numLayersShown() const;
-    int numLayersShown() const;
     void addWidgetToMetatileProperties(QWidget *w, int *row, int rowSpan);
     void updateLayerTileStatus();
     void showTileStatus(const Tile &tile);
