@@ -1610,9 +1610,11 @@ void MainWindow::updateRpgMapListUi() {
     const int frame = view->frameWidth() * 2;
     const int cell = ObjectsTabSelector::CellSize * zoom;
     view->setFixedWidth(ObjectsTabSelector::Columns * cell + view->verticalScrollBar()->sizeHint().width() + frame);
+    this->rpgObjectsSelector = selector;
+    this->rpgObjectsView = view;
     // A altura acompanha o espaço livre da coluna, mas nunca passa das linhas
     // que existem de verdade no seletor.
-    const int maxViewHeight = ObjectsTabSelector::Rows * cell + frame;
+    const int maxViewHeight = selector->rows() * cell + frame;
     view->setMinimumHeight(cell * 3);
     view->setMaximumHeight(maxViewHeight);
     view->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
@@ -1621,6 +1623,7 @@ void MainWindow::updateRpgMapListUi() {
     QTimer::singleShot(0, view, [view] { view->verticalScrollBar()->setValue(0); });
     objectsPage->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Expanding);
     objectsPage->setMaximumHeight(maxViewHeight + 16);
+    this->rpgObjectsPage = objectsPage;
     // Só alinhamento horizontal: na vertical o widget ocupa todo o espaço livre.
     freeLayout->addWidget(objectsPage, 1, Qt::AlignLeft);
 
@@ -1660,6 +1663,19 @@ void MainWindow::updateRpgMapListUi() {
     this->rpgMapListButton = button;
     list->setVisible(!this->inHomeMode && !this->rpgMapListHidden);
     column->setVisible(!this->inHomeMode);
+}
+
+// Aplica na barra lateral o numero de linhas da imagem de objetos (projectConfig.objectsImageRows).
+void MainWindow::applyObjectsImageRows() {
+    if (!this->rpgObjectsSelector || !this->rpgObjectsView) return;
+    this->rpgObjectsSelector->setRows(projectConfig.objectsImageRows);
+    this->rpgObjectsView->scene()->setSceneRect(this->rpgObjectsSelector->boundingRect());
+    const int zoom = 2; // mesmo zoom da criacao
+    const int maxViewHeight = this->rpgObjectsSelector->rows() * ObjectsTabSelector::CellSize * zoom
+                              + this->rpgObjectsView->frameWidth() * 2;
+    this->rpgObjectsView->setMaximumHeight(maxViewHeight);
+    if (this->rpgObjectsPage) this->rpgObjectsPage->setMaximumHeight(maxViewHeight + 16);
+    this->rpgObjectsView->verticalScrollBar()->setValue(0);
 }
 
 void MainWindow::refreshMapScene() {
@@ -3368,6 +3384,7 @@ void MainWindow::openObjectsEditorWindow() {
     if (!this->objectsEditorWindow) {
         this->objectsEditorWindow = new TilesetEditor(this->editor->project, this->editor->layout, this, true);
         connect(this->objectsEditorWindow, &TilesetEditor::tilesetsSaved, this, &MainWindow::onTilesetsSaved);
+        connect(this->objectsEditorWindow, &TilesetEditor::objectsImageRowsChanged, this, &MainWindow::applyObjectsImageRows);
     }
     Util::show(this->objectsEditorWindow);
 }

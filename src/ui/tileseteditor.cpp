@@ -16,6 +16,9 @@
 #include <QDialogButtonBox>
 #include <QCloseEvent>
 #include <QImageReader>
+#include <QTimer>
+#include <QScrollBar>
+#include <QGraphicsView>
 
 TilesetEditor::TilesetEditor(Project *project, Layout *layout, QWidget *parent, bool objectsModeEnabled) :
     QMainWindow(parent),
@@ -192,11 +195,21 @@ void TilesetEditor::initAttributesUi() {
         this->ui->label_BottomTop->setText("Bottom/Middle/Top");
     }
 
+    // Objects Editor: so existe 1 layer.
+    if (this->objectsMode) {
+        this->ui->label_BottomTop->setText("Layer");
+    }
+
     // Raw attributes value
     ui->spinBox_RawAttributesValue->setMaximum(Metatile::getMaxAttributesMask());
     setRawAttributesVisible(ui->actionShow_Raw_Metatile_Attributes->isChecked());
     connect(ui->spinBox_RawAttributesValue, &UIntHexSpinBox::editingFinished, this, &TilesetEditor::onRawAttributesEdited);
     connect(ui->actionShow_Raw_Metatile_Attributes, &QAction::toggled, this, &TilesetEditor::setRawAttributesVisible);
+}
+
+// Quantos layers a aba Properties mostra: 1 no Objects Editor (UI RPG Maker), senao 2 ou 3 conforme o projeto.
+int TilesetEditor::numLayersShown() const {
+    return this->objectsMode ? 1 : projectConfig.getNumLayersInMetatile();
 }
 
 void TilesetEditor::setRawAttributesVisible(bool visible) {
@@ -228,56 +241,87 @@ void TilesetEditor::initMetatileSelector()
     this->ui->horizontalSlider_MetatilesZoom->setValue(porymapConfig.tilesetEditorMetatilesZoom);
 }
 
-// Objects Editor: no lugar da imagem dos metatiles entra a imagem de objetos (a mesma da
-// coluna esquerda da "UI RPG Maker"). Os tiles ao lado e o Properties continuam iguais.
-namespace {
-// Vista sem barras que sempre ajusta a imagem inteira ao espaco disponivel (escala grande).
-class FitGraphicsView : public QGraphicsView {
-public:
-    using QGraphicsView::QGraphicsView;
-protected:
-    void resizeEvent(QResizeEvent *e) override {
-        QGraphicsView::resizeEvent(e);
-        fit();
-    }
-    void showEvent(QShowEvent *e) override {
-        QGraphicsView::showEvent(e);
-        fit();
-    }
-private:
-    void fit() {
-        if (scene()) fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
-    }
-};
-}
-
+// Objects Editor: no lugar da imagem dos metatiles entra a MESMA imagem de objetos da barra
+// lateral (8 colunas x 16 linhas, rolagem vertical), so que com 25% mais de zoom (2x -> 2.5x).
 void TilesetEditor::initObjectsView() {
     setWindowTitle(QStringLiteral("Objects Editor"));
     resize(1400, 820);
 
-    // Mais colunas que o tileset: a imagem cobre toda a largura do painel esquerdo.
-    this->objectsSelector = new ObjectsTabSelector(16, 16);
+    this->objectsSelector = new ObjectsTabSelector; // 8 x 16, igual ao da barra lateral
     auto scene = new QGraphicsScene(this);
     scene->addItem(this->objectsSelector);
     scene->setSceneRect(this->objectsSelector->boundingRect());
 
-    auto view = new FitGraphicsView(scene, this->ui->frame_Metatiles);
+    auto view = new QGraphicsView(scene, this->ui->frame_Metatiles);
+    const qreal zoom = 2.5; // barra lateral = 2x, aqui +25%
+    view->scale(zoom, zoom);
+    view->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setFrameShape(QFrame::NoFrame);
-    view->setAlignment(Qt::AlignCenter);
-    view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    const int frame = view->frameWidth() * 2;
+    const int cell = qRound(ObjectsTabSelector::CellSize * zoom);
+    view->setFixedWidth(ObjectsTabSelector::Columns * cell + view->verticalScrollBar()->sizeHint().width() + frame);
+    view->setMinimumHeight(cell * 3);
+    view->setMaximumHeight(this->objectsSelector->rows() * cell + frame);
+    this->objectsView = view;
+    this->ui->actionChange_Metatiles_Count->setText(QStringLiteral("Mudar tamanho da imagem..."));
+    view->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    QTimer::singleShot(0, view, [view] { view->verticalScrollBar()->setValue(0); });
 
-    // Sem rolagem e sem zoom: o canvas ocupa o lugar da area de metatiles.
+    // Sem a area de metatiles nem o zoom dela: so a imagem de objetos.
     this->ui->scrollArea_Metatiles->hide();
     this->ui->horizontalSlider_MetatilesZoom->hide();
     this->ui->frame_Metatiles->layout()->addWidget(view);
-    this->ui->frame_Metatiles->setMinimumWidth(320);
+    this->ui->frame_Metatiles->setMinimumWidth(view->minimumWidth());
 
-    // O painel de objetos fica com a maior parte da largura.
-    this->ui->splitter->setStretchFactor(0, 3);
-    this->ui->splitter->setStretchFactor(1, 2);
-    this->ui->splitter->setSizes({800, 600});
+    // Painel de objetos so com a largura da imagem; o resto fica para os tiles.
+    this->ui->splitter->setStretchFactor(0, 0);
+    this->ui->splitter->setStretchFactor(1, 1);
+    this->ui->splitter->setSizes({view->minimumWidth() + 40, 1000});
+}
+
+// Atualiza o canvas depois de mudar projectConfig.objectsImageRows.
+void TilesetEditor::applyObjectsRows() {
+    if (!this->objectsSelector || !this->objectsView) return;
+    this->objectsSelector->setRows(projectConfig.objectsImageRows);
+    this->objectsView->scene()->setSceneRect(this->objectsSelector->boundingRect());
+    const int cell = qRound(ObjectsTabSelector::CellSize * 2.5);
+    this->objectsView->setMaximumHeight(this->objectsSelector->rows() * cell + this->objectsView->frameWidth() * 2);
+    this->objectsView->verticalScrollBar()->setValue(0);
+}
+
+// Objects Editor: cada linha = 8 tiles 16x16. Limite de 9 a 128 linhas.
+void TilesetEditor::changeObjectsImageSize() {
+    QDialog dialog(this, Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
+    dialog.setWindowTitle(QStringLiteral("Mudar tamanho da imagem"));
+    dialog.setWindowModality(Qt::WindowModal);
+    QFormLayout form(&dialog);
+
+    QSpinBox *rowsBox = new QSpinBox();
+    rowsBox->setRange(ObjectsTabSelector::MinRows, ObjectsTabSelector::MaxRows);
+    rowsBox->setValue(this->objectsSelector->rows());
+    QLabel *info = new QLabel();
+    auto updateInfo = [info](int rows) {
+        info->setText(QString("%1 tiles (8 por linha) - altura %2 px")
+                      .arg(rows * ObjectsTabSelector::Columns)
+                      .arg(rows * ObjectsTabSelector::CellSize));
+    };
+    updateInfo(rowsBox->value());
+    connect(rowsBox, QOverload<int>::of(&QSpinBox::valueChanged), &dialog, updateInfo);
+    form.addRow(new QLabel(QStringLiteral("Linhas (tiles 16x16)")), rowsBox);
+    form.addRow(info);
+
+    QDialogButtonBox buttonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, Qt::Horizontal, &dialog);
+    connect(&buttonBox, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(&buttonBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    form.addRow(&buttonBox);
+
+    if (dialog.exec() == QDialog::Accepted && rowsBox->value() != projectConfig.objectsImageRows) {
+        projectConfig.objectsImageRows = rowsBox->value();
+        projectConfig.save();
+        applyObjectsRows();
+        emit objectsImageRowsChanged(); // a barra lateral acompanha
+    }
 }
 
 void TilesetEditor::setMetatileLayerOrientation(Qt::Orientation orientation) {
@@ -293,7 +337,7 @@ void TilesetEditor::setMetatileLayerOrientation(Qt::Orientation orientation) {
 
     int numTilesWide = Metatile::tileWidth();
     int numTilesTall = Metatile::tileHeight();
-    int numLayers = projectConfig.getNumLayersInMetatile();
+    int numLayers = numLayersShown();
     if (horizontal) {
         numTilesWide *= numLayers;
     } else {
@@ -325,7 +369,11 @@ void TilesetEditor::rebuildMetatilePropertiesFrame() {
     if (porymapConfig.tilesetEditorLayerOrientation == Qt::Horizontal) {
         this->numLayerViewRows = 1;
     } else {
-        this->numLayerViewRows = projectConfig.tripleLayerMetatilesEnabled ? 4 : 2;
+        if (this->objectsMode) {
+            this->numLayerViewRows = 1; // 1 layer = 2x2 tiles, mesma altura do modo horizontal
+        } else {
+            this->numLayerViewRows = projectConfig.tripleLayerMetatilesEnabled ? 4 : 2;
+        }
     }
 
     for (const auto &frame : ui->gridLayout_MetatileProperties->findChildren<QFrame*>()) {
@@ -356,7 +404,8 @@ void TilesetEditor::addWidgetToMetatileProperties(QWidget *w, int *row, int rowS
 }
 
 void TilesetEditor::initMetatileLayersItem() {
-    this->metatileLayersItem = new MetatileLayersItem(getSelectedMetatileId(), this->primaryTileset, this->secondaryTileset);
+    this->metatileLayersItem = new MetatileLayersItem(getSelectedMetatileId(), this->primaryTileset, this->secondaryTileset,
+                                                      Qt::Vertical, numLayersShown());
     connect(this->metatileLayersItem, &MetatileLayersItem::tileChanged, [this](const QPoint &pos) { paintSelectedLayerTiles(pos); });
     connect(this->metatileLayersItem, &MetatileLayersItem::paletteChanged, [this](const QPoint &pos) { paintSelectedLayerTiles(pos, true); });
     connect(this->metatileLayersItem, &MetatileLayersItem::selectedTilesChanged, this, &TilesetEditor::onMetatileLayerSelectionChanged);
@@ -930,6 +979,10 @@ void TilesetEditor::closeEvent(QCloseEvent *event)
 
 void TilesetEditor::on_actionChange_Metatiles_Count_triggered()
 {
+    if (this->objectsMode) {
+        changeObjectsImageSize();
+        return;
+    }
     QDialog dialog(this, Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
     dialog.setWindowTitle("Change Number of Metatiles");
     dialog.setWindowModality(Qt::WindowModal);

@@ -1,10 +1,18 @@
 #include "objectstabselector.h"
+#include "config.h"
 #include <QPainter>
 
 ObjectsTabSelector::ObjectsTabSelector(int numColumns, int numRows)
-    : SelectablePixmapItem(CellSize, CellSize), numColumns(numColumns), numRows(numRows)
+    : SelectablePixmapItem(CellSize, CellSize), numColumns(numColumns),
+      numRows(qBound(MinRows, numRows > 0 ? numRows : projectConfig.objectsImageRows, MaxRows))
 {
-    // Fundo: ladrilho preto e branco (quadrados de 8x8, contínuo entre as células).
+    buildBase();
+    setAcceptedMouseButtons(Qt::LeftButton);
+    select(0, 0);
+}
+
+void ObjectsTabSelector::buildBase() {
+    // Fundo: ladrilho preto e branco (quadrados de 8x8, continuo entre as celulas).
     this->basePixmap = QPixmap(numColumns * CellSize, numRows * CellSize);
     QPainter painter(&this->basePixmap);
     const int sq = CellSize / 2;
@@ -15,7 +23,14 @@ ObjectsTabSelector::ObjectsTabSelector(int numColumns, int numRows)
     }
     painter.end();
     setPixmap(this->basePixmap);
-    setAcceptedMouseButtons(Qt::LeftButton);
+}
+
+void ObjectsTabSelector::setRows(int rows) {
+    rows = qBound(MinRows, rows, MaxRows);
+    if (rows == this->numRows) return;
+    prepareGeometryChange();
+    this->numRows = rows;
+    buildBase();
     select(0, 0);
 }
 

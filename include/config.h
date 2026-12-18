@@ -309,6 +309,7 @@ public:
         this->tripleLayerMetatilesEnabled = false;
         this->objectModeEnabled = false;
         this->rpgMakerUiEnabled = false;
+        this->objectsImageRows = 16;
         this->defaultMetatileId = 1;
         this->defaultElevation = 3;
         this->defaultCollision = 0;
@@ -385,6 +386,7 @@ public:
     bool tripleLayerMetatilesEnabled;
     bool objectModeEnabled;
     bool rpgMakerUiEnabled;
+    int objectsImageRows; // linhas (8 tiles 16x16 cada) da imagem de objetos: 9..128
     // Modo Objetos desativado por enquanto. Para reativar, devolver:
     //     this->objectModeEnabled && this->tripleLayerMetatilesEnabled
     bool isObjectModeActive() const { return false; }

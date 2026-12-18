@@ -5,6 +5,9 @@
 #include <QString>
 #include <QModelIndex>
 #include <QMainWindow>
+#include <QPointer>
+#include <QGraphicsView>
+#include "objectstabselector.h"
 #include <QStandardItemModel>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsItemGroup>
@@ -388,6 +391,10 @@ private:
     // UI RPG Maker: lista de mapas na parte de baixo da coluna esquerda.
     void updateRpgMapListUi();
     QWidget *rpgMapColumn = nullptr;
+    QPointer<ObjectsTabSelector> rpgObjectsSelector;
+    QPointer<QGraphicsView> rpgObjectsView;
+    QPointer<QWidget> rpgObjectsPage;
+    void applyObjectsImageRows();
     QPushButton *rpgMapListButton = nullptr;
     bool rpgMapListHidden = false;
     QSizePolicy normalMapListPolicy;

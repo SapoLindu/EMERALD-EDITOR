@@ -12,14 +12,21 @@ public:
     static constexpr int Columns = 8;      // largura da área
     static constexpr int Rows = 16;        // altura total (a janela mostra 9)
     static constexpr int VisibleRows = 9;
+    static constexpr int MinRows = 9;
+    static constexpr int MaxRows = 128;
 
-    explicit ObjectsTabSelector(int numColumns = Columns, int numRows = Rows);
+    // numRows <= 0: usa projectConfig.objectsImageRows
+    explicit ObjectsTabSelector(int numColumns = Columns, int numRows = 0);
     void draw() override;
+    int rows() const { return this->numRows; }
+    // Muda a altura da imagem (cada linha = 8 tiles 16x16).
+    void setRows(int rows);
 
 protected:
     void drawSelectionRect(const QPoint &origin, const QSize &dimensions, Qt::PenStyle style = Qt::SolidLine) override;
 
 private:
+    void buildBase();
     QPixmap basePixmap;
     int numColumns;
     int numRows;

@@ -919,6 +919,8 @@ void ProjectConfig::parseConfigKeyValue(QString key, QString value) {
         this->tripleLayerMetatilesEnabled = getConfigBool(key, value);
     } else if (key == "enable_rpg_maker_ui") {
         this->rpgMakerUiEnabled = getConfigBool(key, value);
+    } else if (key == "objects_image_rows") {
+        this->objectsImageRows = getConfigUint32(key, value, 9, 128);
     } else if (key == "enable_object_mode") {
         this->objectModeEnabled = getConfigBool(key, value);
     } else if (key == "default_metatile") {
@@ -1106,6 +1108,7 @@ QMap<QString, QString> ProjectConfig::getKeyValueMap() {
     map.insert("enable_triple_layer_metatiles", QString::number(this->tripleLayerMetatilesEnabled));
     map.insert("enable_object_mode", QString::number(this->objectModeEnabled));
     map.insert("enable_rpg_maker_ui", QString::number(this->rpgMakerUiEnabled));
+    map.insert("objects_image_rows", QString::number(this->objectsImageRows));
     map.insert("default_metatile", Metatile::getMetatileIdString(this->defaultMetatileId));
     map.insert("default_elevation", QString::number(this->defaultElevation));
     map.insert("default_collision", QString::number(this->defaultCollision));

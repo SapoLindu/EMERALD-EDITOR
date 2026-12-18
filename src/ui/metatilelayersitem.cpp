@@ -3,14 +3,19 @@
 #include "imageproviders.h"
 #include <QPainter>
 
-MetatileLayersItem::MetatileLayersItem(uint16_t metatileId, Tileset *primaryTileset, Tileset *secondaryTileset, Qt::Orientation orientation)
+MetatileLayersItem::MetatileLayersItem(uint16_t metatileId, Tileset *primaryTileset, Tileset *secondaryTileset, Qt::Orientation orientation, int numLayers)
     : SelectablePixmapItem(16, 16, Metatile::tileWidth(),  Metatile::tileHeight()),
      metatileId(metatileId),
      primaryTileset(primaryTileset),
-     secondaryTileset(secondaryTileset)
+     secondaryTileset(secondaryTileset),
+     numLayers(numLayers)
 {
     setAcceptHoverEvents(true);
     setOrientation(orientation);
+}
+
+int MetatileLayersItem::layerCount() const {
+    return this->numLayers > 0 ? this->numLayers : projectConfig.getNumLayersInMetatile();
 }
 
 void MetatileLayersItem::setOrientation(Qt::Orientation orientation) {
@@ -27,12 +32,12 @@ void MetatileLayersItem::setOrientation(Qt::Orientation orientation) {
         // Tiles are laid out horizontally, with the bottom layer on the left:
         //  0  1   4  5   8  9
         //  2  3   6  7  10 11
-        for (int layer = 0; layer < projectConfig.getNumLayersInMetatile(); layer++)
+        for (int layer = 0; layer < layerCount(); layer++)
         for (int y = 0; y < Metatile::tileHeight(); y++)
         for (int x = 0; x < Metatile::tileWidth(); x++) {
             this->tilePositions.append(QPoint(x + layer * Metatile::tileWidth(), y));
         }
-        maxWidth *= projectConfig.getNumLayersInMetatile();
+        maxWidth *= layerCount();
     } else if (this->orientation == Qt::Vertical) {
         // Tiles are laid out vertically, with the bottom layer on the bottom:
         //  8  9
@@ -41,12 +46,12 @@ void MetatileLayersItem::setOrientation(Qt::Orientation orientation) {
         //  6  7
         //  0  1
         //  2  3
-        for (int layer = projectConfig.getNumLayersInMetatile() - 1; layer >= 0; layer--)
+        for (int layer = layerCount() - 1; layer >= 0; layer--)
         for (int y = 0; y < Metatile::tileHeight(); y++)
         for (int x = 0; x < Metatile::tileWidth(); x++) {
             this->tilePositions.append(QPoint(x, y + layer * Metatile::tileHeight()));
         }
-        maxHeight *= projectConfig.getNumLayersInMetatile();
+        maxHeight *= layerCount();
     }
     setMaxSelectionSize(maxWidth, maxHeight);
     update();
@@ -61,7 +66,7 @@ void MetatileLayersItem::draw() {
 
     // Draw tile images
     const Metatile* metatile = getMetatile();
-    int numTiles = qMin(projectConfig.getNumTilesInMetatile(), metatile ? metatile->tiles.length() : 0);
+    int numTiles = qMin(layerCount() * Metatile::tilesPerLayer(), metatile ? metatile->tiles.length() : 0);
     for (int i = 0; i < numTiles; i++) {
         Tile tile = metatile->tiles.at(i);
         QImage tileImage = getPalettedTileImage(tile.tileId,
@@ -79,7 +84,7 @@ void MetatileLayersItem::draw() {
         painter.setPen(Qt::white);
         const int layerWidth = this->cellWidth * Metatile::tileWidth();
         const int layerHeight = this->cellHeight * Metatile::tileHeight();
-        for (int i = 1; i < projectConfig.getNumLayersInMetatile(); i++) {
+        for (int i = 1; i < layerCount(); i++) {
             if (this->orientation == Qt::Vertical) {
                 int y = i * layerHeight;
                 painter.drawLine(0, y, layerWidth, y);

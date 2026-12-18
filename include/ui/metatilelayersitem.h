@@ -9,10 +9,13 @@
 class MetatileLayersItem: public SelectablePixmapItem {
     Q_OBJECT
 public:
+    // numLayers: quantos layers sao mostrados/editaveis. 0 = usa o do projeto (2 ou 3).
+    // O Objects Editor (UI RPG Maker) passa 1.
     MetatileLayersItem(uint16_t metatileId,
                        Tileset *primaryTileset,
                        Tileset *secondaryTileset,
-                       Qt::Orientation orientation = Qt::Vertical);
+                       Qt::Orientation orientation = Qt::Vertical,
+                       int numLayers = 0);
 
     void draw() override;
     void setTilesets(Tileset*, Tileset*);
@@ -32,7 +35,10 @@ private:
     uint16_t metatileId = 0;
     Tileset *primaryTileset;
     Tileset *secondaryTileset;
-    Qt::Orientation orientation;
+    Qt::Orientation orientation = static_cast<Qt::Orientation>(0); // nenhum valor valido: o 1o setOrientation sempre roda
+    int numLayers = 0;
+
+    int layerCount() const;
 
     QPoint cursorCellPos = QPoint(-1,-1);
 

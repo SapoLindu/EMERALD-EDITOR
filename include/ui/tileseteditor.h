@@ -15,6 +15,7 @@
 class NoScrollComboBox;
 class Layout;
 class ObjectsTabSelector;
+class QGraphicsView;
 
 namespace Ui {
 class TilesetEditor;
@@ -159,6 +160,8 @@ private:
     void applyMetatileSwapToLayouts(uint16_t metatileIdA, uint16_t metatileIdB);
     void applyMetatileSwapsToLayouts();
     void rebuildMetatilePropertiesFrame();
+    int numLayersShown() const;
+    int numLayersShown() const;
     void addWidgetToMetatileProperties(QWidget *w, int *row, int rowSpan);
     void updateLayerTileStatus();
     void showTileStatus(const Tile &tile);
@@ -187,11 +190,15 @@ private:
     int numLayerViewRows;
     bool objectsMode = false;
     ObjectsTabSelector *objectsSelector = nullptr;
+    QGraphicsView *objectsView = nullptr;
+    void applyObjectsRows();
+    void changeObjectsImageSize();
 
     bool save();
 
 signals:
     void tilesetsSaved(QString, QString);
+    void objectsImageRowsChanged();
 };
 
 #endif // TILESETEDITOR_H
